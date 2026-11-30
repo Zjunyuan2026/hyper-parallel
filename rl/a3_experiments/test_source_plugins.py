@@ -46,7 +46,7 @@ class SourcePluginTests(unittest.TestCase):
 
     def test_child_process_bootstraps_from_source(self):
         source = Path(__file__).resolve().parents[1]
-        environment = dict(os.environ, A3_SOURCE_RUNTIME="1")
+        environment = dict(os.environ, A3_SOURCE_RUNTIME="1", VLLM_PLUGINS="ascend,hyper_rl,a3_experiments")
         environment["PYTHONPATH"] = str(source) + os.pathsep + environment.get("PYTHONPATH", "")
         command = (
             "from importlib import metadata; import hyper_rl; from pathlib import Path; "
@@ -54,7 +54,11 @@ class SourcePluginTests(unittest.TestCase):
             "entries = metadata.entry_points(group='vllm.general_plugins'); "
             "assert sum(e.name == 'hyper_rl' for e in entries) == 1; "
             "assert sum(e.name == 'a3_experiments' for e in entries) == 1; "
-            "assert metadata.entry_points(group='vllm.platform_plugins')"
+            "assert metadata.entry_points(group='vllm.platform_plugins'); "
+            "from vllm.platforms import current_platform; "
+            "from vllm.config import DeviceConfig; "
+            "assert current_platform.device_type == 'npu'; "
+            "assert DeviceConfig().device_type == 'npu'"
         )
         subprocess.run([sys.executable, "-c", command], env=environment, cwd="/tmp", check=True)
 
@@ -62,7 +66,7 @@ class SourcePluginTests(unittest.TestCase):
         # vLLM is an optional test dependency, supplied by the acceptance image.
         from vllm.plugins import load_plugins_by_group
 
-        with patch.dict(os.environ, {"VLLM_PLUGINS": "hyper_rl,a3_experiments"}):
+        with patch.dict(os.environ, {"VLLM_PLUGINS": "ascend,hyper_rl,a3_experiments"}):
             plugins = load_plugins_by_group("vllm.general_plugins")
             self.assertEqual(set(plugins), {"hyper_rl", "a3_experiments"})
             self.assertEqual(plugins["hyper_rl"].__module__, "hyper_rl.rollout.vllm_plugin")

@@ -35,7 +35,7 @@ result=$(realpath -- "$result")
 exec > >(tee "$result/train.log") 2>&1
 export A3_EXPERIMENT_ID="$experiment" A3_EXPERIMENT_OUTPUT="$result"
 export ASCEND_RT_VISIBLE_DEVICES=${ASCEND_RT_VISIBLE_DEVICES:-0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}
-export VLLM_PLUGINS=hyper_rl,a3_experiments VLLM_BATCH_INVARIANT=0 VLLM_ASCEND_ENABLE_NZ=0
+export VLLM_PLUGINS=ascend,hyper_rl,a3_experiments VLLM_BATCH_INVARIANT=0 VLLM_ASCEND_ENABLE_NZ=0
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_HOST_IP=127.0.0.1 GLOO_SOCKET_IFNAME=lo
 export VLLM_SERVER_DEV_MODE=1 PYTHONUNBUFFERED=1 TOKENIZERS_PARALLELISM=false
 export HCCL_IF_BASE_PORT=${HCCL_IF_BASE_PORT:-64600}
@@ -58,6 +58,7 @@ python -m pip install --no-index --no-deps --target "$site" \
   "$repo"/wheels/hyper_parallel-*.whl \
   "$repo"/wheels/flash_attn_npu-*.whl "$repo"/wheels/runtime/*.whl
 export PYTHONPATH="$repo/rl:$site"
+python "$repo/rl/a3_experiments/check_vllm.py" --output "$result"
 python "$repo/rl/a3_experiments/preflight.py" --root "$repo" --model "$model" --family "$model_name" --data "$data" --output "$result"
 config="$repo/rl/examples/gsm8k/configs/$experiment.yaml"
 threads=$(python -m hyper_rl.utils.cpu_threads --config "$config" --local-world-size 16 --report "$result/cpu-threads.json")

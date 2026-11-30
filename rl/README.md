@@ -29,6 +29,10 @@ directory retains the import name used throughout the official source; it is
 not an installed distribution. Renaming it would require editing official code.
 
 Only wheel dependencies are installed into each run's private `runtime-site`.
+The launcher enables `ascend,hyper_rl,a3_experiments` together: vLLM applies its
+plugin allowlist to platform plugins as well as general hooks. Before loading
+weights, fresh processes verify NPU platform selection and the real `serve --help`
+parser. Failures are saved in `vllm-preflight.log` in the run directory.
 HyperParallel library source and its root build entry points have been removed;
 imports must resolve to the selected wheel. Source and checkpoint mounts remain read-only.
 
