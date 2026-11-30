@@ -32,12 +32,17 @@ def main() -> None:
         "from acl.rt import memcpy; "
         "from vllm.platforms import current_platform; "
         "from vllm.config import DeviceConfig; "
-        "from vllm.plugins import load_plugins_by_group; "
+        "from vllm.plugins import load_plugins_by_group, load_general_plugins; "
         "assert current_platform.device_type == 'npu', repr(current_platform); "
         "assert DeviceConfig().device_type == 'npu'; "
         "p = load_plugins_by_group('vllm.general_plugins'); "
         "assert {'hyper_rl', 'a3_experiments'}.issubset(p); "
         "from vllm_ascend.worker.worker import NPUWorker; "
+        "load_general_plugins(); "
+        "load_general_plugins(); "
+        "from matplotlib.backends.backend_agg import FigureCanvasAgg; "
+        "from matplotlib.figure import Figure; "
+        "FigureCanvasAgg(Figure()).draw(); "
         "print('CANN_ACL_PATH', acl.__file__, flush=True); "
         "print('VLLM_ASCEND_SOURCE_PREFLIGHT_OK', flush=True)"
     )
@@ -53,6 +58,7 @@ def main() -> None:
                 raise RuntimeError(f"vLLM platform/worker/CLI preflight failed; see {log}") from error
     (args.output / "vllm-preflight.json").write_text(json.dumps({
         "platform": "npu", "worker_import": "passed", "acl_import": "passed",
+        "general_plugin_activation": "passed", "plot_backend": "passed",
         "cli_serve_parser": "passed", "model_execution": "not_tested"}, indent=2))
     print("vLLM Ascend platform, worker imports and serve CLI preflight passed", flush=True)
 
