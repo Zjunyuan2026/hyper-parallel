@@ -2,6 +2,11 @@
 
 ## Project Overview
 
+> A3 branch: active code lives in [rl/](rl/README.md). HyperParallel is a wheel-only
+> dependency; its library source and root setup/build entry points have been removed.
+> Do not restore an editable HyperParallel install or build/install Hyper-RL.
+> Main-project development instructions below are historical on this branch.
+
 HyperParallel is an **easy-to-use, high-performance distributed parallel acceleration library** for distributed model training, inference and reinforcement learning. It provides unified abstractions for DP, FSDP/HSDP, TP, EP, CP, PP, activation checkpoint/swap, and parameter/optimizer offload. Hybrid strategies combine freely.
 
 Primary target hardware: **Ascend NPU and Nvidia GPU**. Primary framework: **PyTorch**.

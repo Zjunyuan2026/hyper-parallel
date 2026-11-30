@@ -29,6 +29,8 @@ class CatalogTests(unittest.TestCase):
     """Reject accidental control-variable drift before allocating hardware."""
 
     def test_sources_and_preserved_a3_artifacts(self):
+        self.assertFalse((ROOT / "hyper_parallel").exists())
+        self.assertFalse((ROOT / "setup.py").exists())
         lock = verify_sources(ROOT)
         self.assertEqual(lock["commit"], "71e2ad9cb16f680dffb9ba54a2a17ab5c003bc39")
 

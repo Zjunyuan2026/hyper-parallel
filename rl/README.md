@@ -29,8 +29,8 @@ directory retains the import name used throughout the official source; it is
 not an installed distribution. Renaming it would require editing official code.
 
 Only wheel dependencies are installed into each run's private `runtime-site`.
-Working outside the checkout root prevents the main HyperParallel source from
-shadowing the selected wheel. Source and checkpoint mounts remain read-only.
+HyperParallel library source and its root build entry points have been removed;
+imports must resolve to the selected wheel. Source and checkpoint mounts remain read-only.
 
 vLLM normally discovers worker hooks through installed package entry points.
 With `A3_SOURCE_RUNTIME=1`, the source bootstrap exposes the same two entry points

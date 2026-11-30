@@ -1,191 +1,34 @@
-<!-- markdownlint-disable MD033 MD041 -->
+# A3 单节点 RL 一致性实验
 
-> A3 RL experiments run directly from [rl/](rl/README.md). From this directory: `bash rl/examples/gsm8k/scripts/run_a3.sh all 2`. Hyper-RL and the experiment adapter are not built or installed; original A3 wheels are retained.
-<!-- The branded README header and QR images use HTML for layout and sizing. -->
+本分支直接运行 Hyper-RL 源码，使用官方 Hyper-RL 附带的 HyperParallel wheel。
+不包含 HyperParallel 库源码，不构建或安装 Hyper-RL 和实验适配器。
 
-<div align="center">
-  <img src="docs/images/hyperparallel-logo.png" alt="HyperParallel Logo" title="HyperParallel logo" width="50%">
-
-[![WeChat community](https://img.shields.io/badge/WeChat-64A519?style=flat&logo=wechat&logoColor=07C160)](#parallel-training-system-sig)
-[![HyperParallel on REDnote](https://img.shields.io/badge/REDnote-FF2442?style=flat&logo=xiaohongshu&logoColor=white)](#xiaohongshu-qrcode)
-[![Documentation](https://img.shields.io/badge/Document-0088CC?style=flat&logo=readthedocs&logoColor=white)](docs/index.md)
-[![Papers](https://img.shields.io/badge/Papers-red?style=flat&logo=arxiv&logoColor=white)](#technical-reports)
-  <h3>Simplify SuperPoD Programming &nbsp;·&nbsp; Unleash Parallel Computing Power</h3>
-
-  <p><strong>English</strong> | <a href="README.zh.md">简体中文</a></p>
-
-  <p>
-    <a href="#-quick-start">Quick Start</a>
-    &emsp;·&emsp;
-    <a href="#supported-models">Supported Models</a>
-    &emsp;·&emsp;
-    <a href="docs/index.md">Documentation</a>
-    &emsp;·&emsp;
-    <a href="docs/api/api_reference.md">API Reference</a>
-    &emsp;·&emsp;
-    <a href="#technical-reports">Technical Reports</a>
-  </p>
-</div>
-
----
-
-## Introduction
-
-HyperParallel provides distributed parallel acceleration for Ascend SuperPoDs. Designed for resource pooling, peer-to-peer architectures, hierarchical network topologies, and FP8 low-precision formats, it spans cluster-level distributed parallelism and on-chip multicore parallelism. It supports pooled management of CPU DRAM and NPU HBM, topology-aware scheduling, communication path planning, and FP8 mixed-precision training.
-
----
-
-## Core Design
-
-- **Decoupling model code from system optimization**: HyperParallel separates parallelism, recomputation, and offload from model code and injects them through declarative interfaces. Its parallel paradigms cover cluster SPMD, cluster MPMD, and on-chip multicore MPMD for large language and multimodal model training.
-
-- **Hugging Face ecosystem compatibility**: HyperParallel reads Hugging Face model configurations and pretrained weights directly and reuses existing Transformers model implementations. After model creation, HyperParallel declaratively injects distributed logic such as parallelism, recomputation, and operator replacement.
-
-- **End-to-end determinism**: HyperParallel supports determinism across computation, communication, data preprocessing, and random number generation, with bitwise alignment validation for supported models. Deterministic mode may incur a performance cost, but helps reproduce training results, detect silent data corruption (SDC), and diagnose issues.
-
-- **Hybrid dynamic and static execution**: Static graphs facilitate compute-communication overlap, memory analysis, and execution scheduling, but full dynamic-to-static conversion places substantial demands on model syntax and compiler capabilities. HyperParallel supports constrained, local dynamic-to-static conversion on top of eager execution.
-
----
-
-## 📣 Latest News
-
-- [Oct. 15, 2026]: [DeepSeek-V4.1-Flash model support](docs/deepseek_v41_article/README.md)
-- [Oct. 9, 2026]: [moonshotai/Kimi-K2.6 model support](hyper_parallel/models/kimi_k26/README.md)
-- [Aug. 25, 2026]: [Qwen/Qwen3-30B-A3B model support](examples/training_demo/README.md#full-pretrained-model)
-
----
-
-<a id="supported-models"></a>
-
-## 🤖 Supported Models
-
-See the [model roadmap](https://github.com/mindspore-ai/hyper-parallel/issues/1305) for detailed capabilities and ongoing work.
-
-| Model | Example configuration / documentation |
-|---|---|
-| Qwen3 | [Model entry](hyper_parallel/models/qwen3) |
-| Qwen3-MoE | [Recipes](hyper_parallel/models/qwen3_moe/recipes) |
-| Qwen3-VL-MoE | [Model adapter](hyper_parallel/models/qwen3_vl_moe) |
-| Qwen3.5 Dense | [Model entry](hyper_parallel/models/qwen3_5) |
-| DeepSeek-V3 | [Recipes](hyper_parallel/models/deepseek_v3/recipes) |
-| DeepSeek-V3.2 | [Recipes](hyper_parallel/models/deepseek_v32/recipes) |
-| DeepSeek-V4.1 | [Text configuration](examples/training_demo/deepseek_v41/train_deepseek_v41_online.yaml) · [Multimodal configuration](examples/training_demo/deepseek_v41/train_deepseek_v41_vlm_online.yaml) |
-| Kimi-K2.6 | [Recipes](hyper_parallel/models/kimi_k26/recipes) |
-| openPangu-2.0 | [Repository](https://gitcode.com/ascend-tribe/openPangu-2.0-Training) |
-
----
-
-<a id="installation"></a>
-
-## 🛠️ Installation
-
-See the [Installation Guide](docs/installation.md) for installation methods, source build options, and environment requirements.
-
----
-
-## 🚀 Quick Start
-
-### Launch Model Training with HyperParallel
-
-Run the single-node, eight-device training example provided in [`hyper_parallel/models/qwen3_moe/recipes/train.yaml`](hyper_parallel/models/qwen3_moe/recipes/train.yaml):
+在 A3 宿主机、仓库根目录运行九组实验，每组先测试两步：
 
 ```bash
-torchrun --standalone --nproc_per_node=8 \
-  scripts/train_lm.py hyper_parallel/models/qwen3_moe/recipes/train.yaml
+git pull --ff-only origin A3_hyper_rl
+bash rl/examples/gsm8k/scripts/run_a3.sh all 2
 ```
 
-Additional command-line arguments override configuration values by YAML field path, without modifying the configuration file:
+顺序执行，任意一组失败即停止。完整实验使用 `all 50`。
+默认数据为 `/mnt/share/zjy1/datasets/gsm8k/prepared-6400-500`，复用现有
+`train.parquet`（6400 条）和 `test.parquet`（500 条）。
 
-```bash
-torchrun --standalone --nproc_per_node=8 \
-  scripts/train_lm.py hyper_parallel/models/qwen3_moe/recipes/train.yaml \
-  --model.pretrained_model_name_or_path=/path/to/model \
-  --training.train_iters=10
-```
+| 活动目录 | 内容 |
+| --- | --- |
+| [rl/](rl/README.md) | 直接运行的官方 Hyper-RL 源码、A3 适配和指标记录 |
+| [rl/examples/gsm8k/](rl/examples/gsm8k/README.md) | 完整 Qwen3-4B 和 Qwen3-30B-A3B 的九组配置及启动脚本 |
+| `wheels/` | 固定版本 HyperParallel wheel、原 A3 FlashAttention 和运行依赖 wheel |
+| `docker/` | 保留的部署环境文件 |
+| [a3_support/](a3_support/README.md) | 历史 A3 部署文件与旧运行时归档 |
+| `vendor/hyper-rl/` | 官方版本、文件哈希和参考文件 |
 
-See [Training Configuration and Components](hyper_parallel/models/README.md) for field definitions and parsing rules.
+代码中的 `import hyper_parallel` 从私有依赖目录中的 wheel 加载。
+`rl/hyper_rl` 保留官方源码的导入名，直接从源码路径加载，不需要安装为发行包。
 
-### Use the HyperParallel Core API
+每组记录论文所需的独立 trainer/sampler logprob、K3、ratio 分布、reward、
+测试准确率、step 时间和采样吞吐。指标定义和测量边界见 GSM8K 示例说明。
+旧的库测试、开发文档和历史脚本不属于九组实验的启动链路。
 
-The following example applies `fully_shard` on a data-parallel DeviceMesh to shard model parameters:
-
-```python
-from hyper_parallel import fully_shard, init_device_mesh
-
-dp_mesh = init_device_mesh("npu", (dp_size,), mesh_dim_names=("dp",))
-model = fully_shard(model, mesh=dp_mesh)
-```
-
-See the [Feature Guides](docs/index.md#feature-guides) for TP, CP, EP, and PP combinations, and the [API Reference](docs/api/api_reference.md) for public interfaces.
-
----
-
-## 📖 Documentation
-
-- [Documentation Center](./docs/index.md) — Documentation index and navigation
-- [Training Configuration and Components](hyper_parallel/models/README.md) — TrainerConfig fields, module structure, and component documentation
-- [Installation Guide](docs/installation.md) — Source builds and dependencies
-- [Feature Guides](./docs/index.md#feature-guides) — Parallelism and training capabilities
-- [API Reference](./docs/api/api_reference.md) — Interfaces organized by feature
-- [FAQ and Troubleshooting](./docs/faq.md) — Common issues and solutions
-- [AI-Assisted Development](./AGENTS.md) — Instructions for AI-assisted development
-- [Contributing](CONTRIBUTING.md) — Contribution workflow, testing, review, and releases
-- [Release Notes](./hyper_parallel_v1.0.0_release_notes.md) — Version history
-
----
-
-## Releases
-
-HyperParallel uses semantic versioning and targets one beta release per month and one stable release per quarter.
-Before publishing a stable release, maintainers review the candidate, verify that its wheels build against the target
-glibc version, and confirm that the full test suite passes. The [release process](docs/contributing/release.md)
-covers the maintenance commitment, PyTorch compatibility, and release criteria.
-Published wheels and release notes are available on [GitHub Releases](https://github.com/mindspore-ai/hyper-parallel/releases).
-
----
-
-## 🤝 Join Us
-
-Issues and pull requests are welcome. Start with the [Contribution Guide](CONTRIBUTING.md) for development setup, testing, review, and the community release workflow.
-
-### Parallel Training System SIG
-
-If you are interested in HyperParallel's technical direction, join the [Parallel Training System SIG](https://www.mindspore.cn/sig/Parallel%20Training%20System).
-
-Scan the QR code below to join the Parallel Training System SIG WeChat group and discuss usage, technical approaches, and project progress with community developers.
-
-<img src="./docs/images/parallel_training_system_sig_wechat.png" alt="Parallel Training System SIG WeChat group QR code" width="220" />
-
-### HyperParallel Technical Blog
-
-Scan the QR code below to follow HyperParallel on REDnote (account: `hyperparallel`) for technical articles and practical experience.
-
-<a id="xiaohongshu-qrcode"></a>
-<img src="./docs/images/hyperparallel_xiaohongshu.png" alt="HyperParallel REDnote technical blog QR code" width="220" />
-
----
-
-<a id="technical-reports"></a>
-
-## 📄 Technical Reports
-
-- HyperParallel-FSDP: Topology-Aware Fully Sharded Training with Layout-Driven Muon on Ascend SuperPods [[paper](https://arxiv.org/abs/2609.21594)]
-- HyperParallel-Mpipe: A Composable Algebra System for Optimizing MLLM Training over Supernode Clusters [[paper](https://arxiv.org/abs/2607.03229)]
-- HyperParallel-MoE: Multi-Core Interleaved Scheduling for Fast MoE Training on Ascend NPUs [[paper](https://arxiv.org/abs/2605.23764)]
-- HyperParallel: A Supernode-Affinity AI Framework [[paper](https://arxiv.org/abs/2603.03731)]
-- HyperOffload: Graph-Driven Hierarchical Memory Management for Large Language Models on SuperNode Architectures [[paper](https://arxiv.org/abs/2602.00748)]
-
----
-
-## Acknowledgments
-
-We thank the following partners and projects for their work and support:
-
-- [Pengcheng Laboratory](https://www.pcl.ac.cn/)
-- [LlamaFactory](https://github.com/hiyouga/LlamaFactory)
-
----
-
-## ⚖️ License
-
-[Apache 2.0 License](LICENSE)
+A3 完整模型实测仍需在目标服务器完成；配置检查和 A2 隔离检查不代表
+已经完成 A3 50 步训练。原 A3 wheel 与官方源码身份由启动检查核验。
