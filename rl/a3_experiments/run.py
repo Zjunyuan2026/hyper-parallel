@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""Run one declared experiment using an unchanged upstream Hyper-RL installation."""
+"""Run one declared experiment directly from unchanged upstream Hyper-RL source."""
 from __future__ import annotations
 
 import argparse
@@ -42,8 +42,9 @@ def main() -> None:
     if version("hyper_parallel") != expected:
         raise RuntimeError(f"Expected pinned HyperParallel wheel {expected}")
     site = Path(os.environ["A3_RUNTIME_SITE"]).resolve()
-    for module in [hyper_parallel, hyper_rl]:
-        if not Path(module.__file__).resolve().is_relative_to(site):
+    source = Path(os.environ["A3_SOURCE_ROOT"]).resolve()
+    for module, directory in [(hyper_parallel, site), (hyper_rl, source / "hyper_rl")]:
+        if not Path(module.__file__).resolve().is_relative_to(directory):
             raise RuntimeError(f"Runtime source shadowing: {module.__file__}")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
     install_training_hooks()

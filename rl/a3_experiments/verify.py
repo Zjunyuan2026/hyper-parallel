@@ -26,7 +26,12 @@ def verify_sources(root: Path) -> dict:
     vendor = root / "vendor/hyper-rl"
     lock = json.loads((vendor / "UPSTREAM_LOCK.json").read_text())
     for name, expected in lock["files"].items():
-        if hashlib.sha256((vendor / name).read_bytes()).hexdigest() != expected:
+        source = vendor / name
+        if name.startswith("hyper_rl/"):
+            source = root / "rl" / name
+        elif name.endswith(".whl"):
+            source = root / "wheels" / Path(name).name
+        if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
             raise ValueError(f"Upstream file modified: {name}")
     for line in (root / "wheels/SHA256SUMS").read_text().splitlines():
         expected, name = line.split(maxsplit=1)
@@ -45,7 +50,7 @@ def main() -> None:
     parser.add_argument("--experiment")
     args = parser.parse_args()
     lock = verify_sources(args.root)
-    examples = args.root / "hyper_parallel/rl/examples/gsm8k"
+    examples = args.root / "rl/examples/gsm8k"
     matrix = json.loads((examples / "matrix.json").read_text())
     if len(matrix) != 9 or len({row["id"] for row in matrix}) != 9:
         raise ValueError("The active catalog must contain exactly nine experiments")

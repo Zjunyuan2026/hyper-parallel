@@ -7,7 +7,7 @@
 # on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND.
 set -euo pipefail
 scripts=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-repo=$(cd -- "$scripts/../../../../.." && pwd)
+repo=$(cd -- "$scripts/../../../.." && pwd)
 share=${GSM8K_SHARE_ROOT:-/mnt/share/zjy1}
 data=${GSM8K_DATA:-$share/datasets/gsm8k/prepared-6400-500}
 image=${GSM8K_IMAGE:-hyper-rl:consistency-v0.30.0-cann9.2.1-a3-runtime-arm64}
@@ -37,5 +37,5 @@ fi
 mkdir -p -- "$data"
 data=$(realpath -- "$data")
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-  -v "$repo/a3_experiments:/adapter:ro" -v "$data:/prepared" \
+  -v "$repo/rl/a3_experiments:/adapter:ro" -v "$data:/prepared" \
   "${options[@]}" --entrypoint python "$image" /adapter/prepare_data.py "${arguments[@]}"

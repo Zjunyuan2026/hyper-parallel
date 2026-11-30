@@ -41,7 +41,7 @@ def main() -> None:
     from hyper_rl.config.validate import validate_config
 
     verify_sources(args.root)
-    base = args.root / "hyper_parallel/rl/examples/gsm8k"
+    base = args.root / "rl/examples/gsm8k"
     rows = json.loads((base / "matrix.json").read_text())
     results = []
     for row in rows:

@@ -62,7 +62,7 @@ def main() -> None:
     install_training_hooks()
     from hyper_rl.trainer.build import build_trainer
 
-    config = yaml.safe_load((args.root / "hyper_parallel/rl/examples/gsm8k/configs" /
+    config = yaml.safe_load((args.root / "rl/examples/gsm8k/configs" /
                              f"{args.family}_{args.method}.yaml").read_text())
     config["model"].update(weights_path=str(checkpoint), tokenizer_path="/models/Qwen3-30B-A3B",
                             registry_name=f"native_sp_smoke_{args.family}")

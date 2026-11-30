@@ -21,8 +21,8 @@ import yaml
 
 from a3_experiments.verify import verify_sources
 
-ROOT = Path(__file__).resolve().parents[1]
-EXAMPLES = ROOT / "hyper_parallel/rl/examples/gsm8k"
+ROOT = Path(__file__).resolve().parents[2]
+EXAMPLES = ROOT / "rl/examples/gsm8k"
 
 
 class CatalogTests(unittest.TestCase):

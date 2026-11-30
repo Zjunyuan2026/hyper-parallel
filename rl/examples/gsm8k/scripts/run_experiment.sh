@@ -7,13 +7,13 @@
 # on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND.
 set -euo pipefail
 scripts=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-repo=$(cd -- "$scripts/../../../../.." && pwd)
+repo=$(cd -- "$scripts/../../../.." && pwd)
 experiment=${1:?Usage: run_experiment.sh EXPERIMENT [50] [--dry-run|--profile]}
 shift
 steps=50
 if (( $# )) && [[ $1 =~ ^[0-9]+$ ]]; then steps=$1; shift; fi
 [[ $steps =~ ^[1-9][0-9]*$ ]] || exit 2
-python "$repo/a3_experiments/verify.py" --root "$repo" --experiment "$experiment"
+python "$repo/rl/a3_experiments/verify.py" --root "$repo" --experiment "$experiment"
 if [[ ${1:-} == --dry-run ]]; then exit 0; fi
 profile=()
 if [[ ${1:-} == --profile || ${1:-} == --fixed-workload ]]; then profile=("$1"); shift; fi
@@ -50,18 +50,16 @@ case "$experiment" in
 esac
 site="$result/runtime-site"
 mkdir -- "$site"
-export A3_RUNTIME_SITE="$site"
+export A3_RUNTIME_SITE="$site" A3_SOURCE_ROOT="$repo/rl" A3_SOURCE_RUNTIME=1
 cd "$result"
 unset PYTHONPATH
-# Build metadata in private writable copies; /source and upstream Python bytes stay untouched.
-cp -a "$repo/vendor/hyper-rl" "$result/build-hyper-rl"
-cp -a "$repo/a3_experiments" "$result/build-a3-experiments"
-python -m pip install --no-index --no-deps --no-build-isolation --target "$site" \
-  "$repo"/vendor/hyper-rl/.artifacts/*.whl "$result/build-hyper-rl" "$result/build-a3-experiments" \
+# Install only binary dependencies; both RL modules execute from the read-only source mount.
+python -m pip install --no-index --no-deps --target "$site" \
+  "$repo"/wheels/hyper_parallel-*.whl \
   "$repo"/wheels/flash_attn_npu-*.whl "$repo"/wheels/runtime/*.whl
-export PYTHONPATH="$site:$repo/hyper_parallel/rl"
-python "$repo/a3_experiments/preflight.py" --root "$repo" --model "$model" --family "$model_name" --data "$data" --output "$result"
-config="$repo/hyper_parallel/rl/examples/gsm8k/configs/$experiment.yaml"
+export PYTHONPATH="$repo/rl:$site"
+python "$repo/rl/a3_experiments/preflight.py" --root "$repo" --model "$model" --family "$model_name" --data "$data" --output "$result"
+config="$repo/rl/examples/gsm8k/configs/$experiment.yaml"
 threads=$(python -m hyper_rl.utils.cpu_threads --config "$config" --local-world-size 16 --report "$result/cpu-threads.json")
 export OMP_NUM_THREADS="$threads" MKL_NUM_THREADS="$threads"
 monitor_resources() {

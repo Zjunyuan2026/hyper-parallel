@@ -40,9 +40,9 @@ class DataTests(unittest.TestCase):
                                   source / f"{split}.parquet", index=False)
             destination = root / "sampled"
             manifest = prepare(destination, source)
-            repository = Path(os.environ.get("A3_SOURCE_ROOT", Path(__file__).resolve().parents[1]))
+            repository = Path(os.environ.get("A3_REPO_ROOT", Path(__file__).resolve().parents[2]))
             upstream = repository / "vendor/hyper-rl/examples/gsm8k/scripts/prepare_50step_data.py"
-            self.assertTrue(upstream.exists(), "Provide A3_SOURCE_ROOT when testing an isolated installation")
+            self.assertTrue(upstream.exists(), "Provide A3_REPO_ROOT when testing an isolated installation")
             reference = root / "reference"
             subprocess.run([sys.executable, str(upstream), str(source), str(reference)], check=True)
             for split, full, count in [("train", 7473, 6400), ("test", 1319, 500)]:

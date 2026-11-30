@@ -17,15 +17,13 @@
 from __future__ import annotations
 
 import os
-from importlib.util import find_spec
 from pathlib import Path
 import sys
 
 import pytest
 
-# ``rl`` is an independent source root rather than an installed subpackage.
-# CI deploys the wheel separately from the test archive. Resolve the active package.
-_RL_SOURCE_ROOT = Path(find_spec("hyper_parallel").origin).parent / "rl"
+# These are the legacy runtime tests; active A3 source checks live under rl/.
+_RL_SOURCE_ROOT = Path(__file__).resolve().parents[3] / "a3_support/legacy_embedded_rl"
 if str(_RL_SOURCE_ROOT) not in sys.path:
     sys.path.insert(0, str(_RL_SOURCE_ROOT))  # pylint: disable=sys-path-mutation
 

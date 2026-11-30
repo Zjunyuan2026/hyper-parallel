@@ -10,6 +10,10 @@ Primary target hardware: **Ascend NPU and Nvidia GPU**. Primary framework: **PyT
 
 ## HyperParallel-RL Entry
 
+- On `A3_hyper_rl`, the active experiment runtime is [rl/](rl/README.md), executed directly from source.
+  Do not build/install Hyper-RL or the experiment adapter. Only dependency wheels are installed.
+  The former embedded runtime is archived in `a3_support/legacy_embedded_rl`; legacy paths below refer to that archive.
+
 - For RL-owned code, tests, docs, or agent rules, start with [`.agent/rules/hyper-rl.md`](.agent/rules/hyper-rl.md). It is the sole RL entry.
 - RL rules do not apply to other HyperParallel modules. Handle a required main-project change separately under that module's rules.
 - Use the [RL architecture](docs/rl-architecture.md), [feature navigation](docs/rl-navigation.md), and [module map](.agent/rules/rl/module-map.md) to locate boundaries, implementation/test traces, and ownership.

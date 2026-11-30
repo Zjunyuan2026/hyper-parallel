@@ -25,10 +25,10 @@ from unittest.mock import MagicMock
 import pytest
 import torch
 
-from hyper_parallel.rl.tests.st import st_evidence, st_runtime as runtime
-from hyper_parallel.rl.tests.st.st_cases import CASES, Case, prepare_config
-from hyper_parallel.rl.tests.st.st_evidence import metrics, validate_phase, validate_sessions
-from hyper_parallel.rl.tests.st.st_runtime import ROOT, command
+from a3_support.legacy_embedded_rl.tests.st import st_evidence, st_runtime as runtime
+from a3_support.legacy_embedded_rl.tests.st.st_cases import CASES, Case, prepare_config
+from a3_support.legacy_embedded_rl.tests.st.st_evidence import metrics, validate_phase, validate_sessions
+from a3_support.legacy_embedded_rl.tests.st.st_runtime import ROOT, command
 from rl.algorithm import build_algorithm
 from rl.config.limits import resolve_vllm_automatic_limits
 from rl.config.validate import validate_config

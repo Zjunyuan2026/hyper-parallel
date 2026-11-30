@@ -1,3 +1,6 @@
-hyper_parallel/rl/examples/gsm8k/scripts/*.sh text eol=lf
+rl/examples/gsm8k/scripts/*.sh text eol=lf
+rl/hyper_rl/** -text
+rl/sitecustomize.py text eol=lf
 vendor/hyper-rl/** -text
 a3_support/legacy_gsm8k/** -text
+a3_support/legacy_embedded_rl/** text=auto

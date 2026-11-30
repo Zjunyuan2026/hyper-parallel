@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[4]
 
 
 def load_function(name, bindings):
-    path = ROOT / "hyper_parallel/rl/rl/weight_sync/sync.py"
+    path = ROOT / "a3_support/legacy_embedded_rl/rl/weight_sync/sync.py"
     nodes = ast.parse(path.read_text(encoding="utf-8")).body
     node = next(n for n in nodes if isinstance(n, ast.FunctionDef) and n.name == name)
     future = ast.parse("from __future__ import annotations").body
@@ -118,7 +118,7 @@ class MultiNodeTests(unittest.TestCase):
                         validation._validate_vllm(config["rollout"], config["train"]["accelerator"], model)
 
     def test_admission_capacity_is_shared_only_by_local_request_owners(self):
-        path = ROOT / "hyper_parallel/rl/rl/rollout/vllm.py"
+        path = ROOT / "a3_support/legacy_embedded_rl/rl/rollout/vllm.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))
         cls = next(node for node in tree.body if isinstance(node, ast.ClassDef)
                    and node.name == "VLLMGenerationEngine")

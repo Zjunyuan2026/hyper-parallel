@@ -7,7 +7,7 @@
 # on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND.
 set -euo pipefail
 scripts=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-repo=$(cd -- "$scripts/../../../../.." && pwd)
+repo=$(cd -- "$scripts/../../../.." && pwd)
 experiment=${1:?Usage: run_a3.sh EXPERIMENT [50] [--dry-run|--profile]; run_a3.sh all 2}
 shift
 if [[ $experiment == all ]]; then
@@ -40,7 +40,7 @@ command=(docker run --rm --network host --ipc host --privileged --shm-size 64g
   -v "$results:/results" -w /tmp
   -e ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
   "$image" bash -c
-  'set -eo pipefail; source /usr/local/Ascend/cann/set_env.sh; exec bash /source/hyper_parallel/rl/examples/gsm8k/scripts/run_experiment.sh "$@"'
+  'set -eo pipefail; source /usr/local/Ascend/cann/set_env.sh; exec bash /source/rl/examples/gsm8k/scripts/run_experiment.sh "$@"'
   a3 "$experiment" "$steps")
 if [[ ${1:-} == --dry-run ]]; then
   printf '%q ' "${command[@]}"; printf '\n'; exit 0
@@ -53,5 +53,5 @@ fi
 bash "$scripts/prepare_data.sh"
 mkdir -p -- "$results"
 # Preserve the original A3 launcher's strict process-table occupancy check.
-npu-smi info | python3 "$repo/a3_experiments/device_table.py"
+npu-smi info | python3 "$repo/rl/a3_experiments/device_table.py"
 exec "${command[@]}"

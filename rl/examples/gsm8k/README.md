@@ -25,7 +25,7 @@ use the original full RL-format inputs when reproducing that specific artifact.
 To prepare data before occupying any training devices:
 
 ```bash
-bash hyper_parallel/rl/examples/gsm8k/scripts/prepare_data.sh
+bash rl/examples/gsm8k/scripts/prepare_data.sh
 ```
 
 Set `GSM8K_SOURCE_DATA` for offline preparation, or `HF_ENDPOINT` for an accessible
@@ -59,9 +59,10 @@ is not proof that every grouped GEMM is batch invariant; run numerical acceptanc
 
 ## Immutable upstream and A3 support
 
-`vendor/hyper-rl` contains byte-identical official Hyper-RL source and its supplied
-HyperParallel wheel. `UPSTREAM_LOCK.json` fixes source identity and every copied file hash.
-No official runtime file is edited. Fork-owned process hooks live in `a3_experiments`.
+`rl/hyper_rl` contains byte-identical official Hyper-RL source, executed directly.
+`vendor/hyper-rl/UPSTREAM_LOCK.json` fixes its identity and the supplied HyperParallel
+wheel now under `wheels/`. No official runtime file is edited. Fork-owned process
+hooks live in `rl/a3_experiments`. Neither RL source tree is built or pip-installed.
 The wheel is `1.2.0.dev20261128+gcb2dabb5`, SHA256
 `ca9975fb970fc664c6dc6c9e3e72234857530aa90c20046890616e5aac559b60`.
 The upstream artifact manifest describes it as a build from the pinned upstream
@@ -104,7 +105,7 @@ leaf-BMM/fixed-tree implementation is retained.
 From the repository root, run all nine recipes for two steps with one command:
 
 ```bash
-bash hyper_parallel/rl/examples/gsm8k/scripts/run_a3.sh all 2
+bash rl/examples/gsm8k/scripts/run_a3.sh all 2
 ```
 
 The default data directory is `/mnt/share/zjy1/datasets/gsm8k/prepared-6400-500`.
@@ -119,7 +120,7 @@ Override `GSM8K_IMAGE` if the same verified runtime has a different local tag.
 export GSM8K_SHARE_ROOT=/mnt/share/zjy1
 export GSM8K_DATA=$GSM8K_SHARE_ROOT/datasets/gsm8k/prepared-6400-500
 export GSM8K_RESULTS=$GSM8K_SHARE_ROOT/rl-nine-experiments
-runner=hyper_parallel/rl/examples/gsm8k/scripts/run_a3.sh
+runner=rl/examples/gsm8k/scripts/run_a3.sh
 bash "$runner" dense_grpo 50 --dry-run
 bash "$runner" dense_grpo 50
 bash "$runner" dense_batch 50
@@ -137,10 +138,10 @@ Run sequentially. Each model is resolved under `$GSM8K_SHARE_ROOT/models`, or se
 2-step smoke checks. The full methods fail before updating if global same-version
 sampled-token log-probabilities differ; the nonshared-G ablation records differences.
 
-The container launcher installs the pinned wheel, unchanged Hyper-RL and the adapter
-into a private `runtime-site`. It never runs `pip install -e .` on this checkout.
-It records imported paths and rejects the wrong HyperParallel version/source.
-Source and model mounts are read-only; build metadata goes into private writable copies.
+The container launcher installs only wheel dependencies into a private `runtime-site`.
+It runs Hyper-RL and the adapter from `rl/` through `PYTHONPATH`, and records import
+origins. It never builds/installs either RL source tree or installs this checkout's
+HyperParallel. Source and model mounts are read-only. See [source execution](../../README.md).
 
 ## Performance and evidence
 

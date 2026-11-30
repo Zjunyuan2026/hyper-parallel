@@ -41,14 +41,15 @@ def main() -> None:
 
     del torch_npu
     site = Path(os.environ["A3_RUNTIME_SITE"]).resolve()
-    for module in [hyper_parallel, hyper_rl]:
-        if not Path(module.__file__).resolve().is_relative_to(site):
+    source = (args.root / "rl").resolve()
+    for module, directory in [(hyper_parallel, site), (hyper_rl, source / "hyper_rl")]:
+        if not Path(module.__file__).resolve().is_relative_to(directory):
             raise RuntimeError(f"Runtime source shadowing: {module.__file__}")
     lock = json.loads((args.root / "vendor/hyper-rl/UPSTREAM_LOCK.json").read_text())
     for name, expected in lock["files"].items():
         if name.startswith("hyper_rl/") and name.endswith(".py"):
-            if hashlib.sha256((site / name).read_bytes()).hexdigest() != expected:
-                raise RuntimeError(f"Installed upstream source differs: {name}")
+            if hashlib.sha256((source / name).read_bytes()).hexdigest() != expected:
+                raise RuntimeError(f"Upstream source differs: {name}")
     config = json.loads((args.model / "config.json").read_text())
     expected_type = "qwen3" if args.family == "Qwen3-4B" else "qwen3_moe"
     if config.get("model_type") != expected_type:

@@ -1,4 +1,6 @@
 <!-- markdownlint-disable MD033 MD041 -->
+
+> A3 RL experiments run directly from [rl/](rl/README.md). From this directory: `bash rl/examples/gsm8k/scripts/run_a3.sh all 2`. Hyper-RL and the experiment adapter are not built or installed; original A3 wheels are retained.
 <!-- The branded README header and QR images use HTML for layout and sizing. -->
 
 <div align="center">

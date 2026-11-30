@@ -1,4 +1,6 @@
 <!-- markdownlint-disable MD033 MD041 -->
+
+> A3 RL experiments: [source runtime in rl/](rl/README.md). Run `bash rl/examples/gsm8k/scripts/run_a3.sh all 2`. No Hyper-RL or adapter package build/install is required; original A3 wheels are preserved.
 <!-- The branded README header and QR images use HTML for layout and sizing. -->
 
 <div align="center">
