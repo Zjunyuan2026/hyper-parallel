@@ -57,6 +57,61 @@ class RecordingTests(unittest.TestCase):
             summary = json.loads((Path(directory) / "numerics-global.jsonl").read_text())
             self.assertEqual(summary["valid_tokens"], 1)
             self.assertGreater(summary["k3_impl"], 0)
+            self.assertEqual(sum(summary["ratio_histogram_counts"]), 1)
+            self.assertGreater(summary["logprob_byte_mismatches"], 0)
+
+    def test_every_experiment_records_independent_logprobs(self):
+        experiments = ["dense_grpo", "dense_batch", "dense_full_g4", "moe_grpo", "moe_batch",
+                       "moe_full_g4", "moe_nonshared_g4_g2", "moe_full_g8", "moe_full_g16"]
+        for experiment in experiments:
+            with self.subTest(experiment=experiment), TemporaryDirectory() as directory, patch.dict(
+                    "os.environ", {"RANK": "0", "A3_EXPERIMENT_ID": experiment,
+                                   "A3_NATIVE_BATCH": "0", "A3_SAVE_RAW": "1"}), patch(
+                    "hyper_rl.trainer.distributed.run_synchronized", side_effect=lambda _, callback: callback()):
+                trainer, rollout, _ = trainer_and_rollout()
+                # Exercise recording after worker-startup audits; worker installation
+                # has its own lifecycle test.
+                trainer.state.global_step = 1
+                rollout.worker_policy_version = 1
+                attach_recording(trainer, Path(directory), strict="_full_" in experiment)
+                trainer.targets.prepare(rollout, True, {})
+                aggregate_result(Path(directory))
+                self.assertTrue((Path(directory) / "raw/rank0/step0002.pt").exists())
+                summary = json.loads((Path(directory) / "numerics-global.jsonl").read_text())
+                for field in ["actor_logprob_mean", "sampler_logprob_mean", "logprob_diff_mean",
+                              "logprob_diff_signed_mean", "logprob_diff_max", "logprob_diff_nonzero_fraction",
+                              "logprob_byte_mismatches", "k3_impl", "ratio_histogram_counts", "ratio_quantiles"]:
+                    self.assertIn(field, summary)
+                self.assertEqual(summary["logprob_byte_mismatches"], 0)
+                self.assertEqual(summary["ratio_quantiles"], [1.] * 7)
+
+    def test_global_statistics_weight_tokens_across_dp_shards(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for rank, actor, sampler in [(0, [-1.], [-2.]), (4, [-2., -2., -2.], [-2., -2., -2.])]:
+                raw = root / "raw" / f"rank{rank}"
+                raw.mkdir(parents=True)
+                torch.save({"actor_version": 0, "sampler_version": 0,
+                            "actor_logprobs": torch.tensor([actor]), "sampler_logprobs": torch.tensor([sampler]),
+                            "action_mask": torch.ones((1, len(actor)), dtype=torch.bool)}, raw / "step0001.pt")
+            aggregate_result(root)
+            summary = json.loads((root / "numerics-global.jsonl").read_text())
+            self.assertEqual(summary["valid_tokens"], 4)
+            self.assertEqual(summary["dp_shards"], 2)
+            self.assertEqual(summary["logprob_diff_mean"], .25)
+            self.assertEqual(summary["logprob_diff_signed_mean"], .25)
+            self.assertEqual(sum(summary["ratio_histogram_counts"]), 4)
+
+    def test_signed_zero_bytes_fail_full_gate(self):
+        with TemporaryDirectory() as directory, patch.dict("os.environ", {"RANK": "0",
+                "A3_EXPERIMENT_ID": "dense_full_g4", "A3_NATIVE_BATCH": "0"}), patch(
+                "hyper_rl.trainer.distributed.run_synchronized", side_effect=lambda _, callback: callback()):
+            trainer, rollout, experience = trainer_and_rollout()
+            experience.old_log_probs[0, 0] = 0.
+            experience.rollout_log_probs[0, 0] = -0.
+            attach_recording(trainer, Path(directory), strict=True)
+            with self.assertRaisesRegex(RuntimeError, "byte acceptance failed"):
+                trainer.targets.prepare(rollout, True, {})
 
     def test_nonzero_difference_fails_full_gate(self):
         with TemporaryDirectory() as directory, patch.dict("os.environ", {"RANK": "0",

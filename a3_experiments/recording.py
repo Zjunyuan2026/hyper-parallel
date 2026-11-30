@@ -99,6 +99,7 @@ def attach_recording(trainer, output: Path, *, strict: bool) -> None:
             values.update({"k3_impl": float((torch.expm1(delta) - delta).mean()),
                            "actor_logprob_mean": float(actor.mean()), "sampler_logprob_mean": float(sampler.mean()),
                            "logprob_diff_mean": float(delta.abs().mean()), "logprob_diff_max": float(delta.abs().max()),
+                           "logprob_diff_signed_mean": float(delta.mean()),
                            "logprob_diff_nonzero_fraction": nonzero / count,
                            "ratio_quantiles": torch.quantile(ratio, quantiles).tolist(),
                            "ratio_quantile_levels": quantiles.tolist(),
@@ -119,6 +120,8 @@ def attach_recording(trainer, output: Path, *, strict: bool) -> None:
             if os.environ.get("A3_SAVE_RAW", "1") == "1":
                 torch.save(payload, raw / f"step{version + 1:04d}.pt")
             append_json(output / f"numerics-rank{rank}.jsonl", values)
+        if strict and count and byte_mismatch != 0:
+            raise RuntimeError("Full-method sampled-logprob byte acceptance failed")
         # The official diagnostics perform DP-global count/max reduction.
         if strict and rank == 0:
             valid = metrics.get("training/log_probs_valid_tokens", 0)

@@ -34,14 +34,22 @@ def aggregate_result(result: Path) -> None:
         for step, files in sorted(steps.items()):
             actors, samplers = [], []
             versions = set()
+            byte_mismatches = 0
+            byte_comparable = True
             for file in files:
                 batch = torch.load(file, map_location="cpu", weights_only=True)
                 if batch["actor_version"] != batch["sampler_version"]:
                     raise ValueError("Mixed weight versions in raw evidence")
                 versions.add(batch["actor_version"])
                 mask = batch["action_mask"].bool()
-                actors.append(batch["actor_logprobs"][mask].double())
-                samplers.append(batch["sampler_logprobs"][mask].double())
+                first = batch["actor_logprobs"][mask].contiguous()
+                second = batch["sampler_logprobs"][mask].contiguous()
+                if first.dtype == second.dtype:
+                    byte_mismatches += int((first.view(torch.uint8) != second.view(torch.uint8)).sum())
+                else:
+                    byte_comparable = False
+                actors.append(first.double())
+                samplers.append(second.double())
             if len(versions) != 1:
                 raise ValueError("DP shards disagree about policy version")
             actor, sampler = torch.cat(actors), torch.cat(samplers)
@@ -49,12 +57,24 @@ def aggregate_result(result: Path) -> None:
                 raise ValueError("No valid action tokens")
             delta = actor - sampler
             ratio = delta.exp()
+            if not bool(actor.isfinite().all() and sampler.isfinite().all() and ratio.isfinite().all()):
+                raise ValueError("Nonfinite global probability evidence")
+            levels = torch.tensor([0., .01, .05, .5, .95, .99, 1.], dtype=torch.float64)
+            edges = torch.linspace(-4., 4., 129, dtype=torch.float64)
             row = {"step": int(step[4:]), "valid_tokens": delta.numel(), "dp_shards": len(files),
                    "k3_impl": float((torch.expm1(delta) - delta).mean()),
                    "logprob_diff_mean": float(delta.abs().mean()), "logprob_diff_max": float(delta.abs().max()),
+                   "logprob_diff_signed_mean": float(delta.mean()),
                    "logprob_diff_nonzero_fraction": float((delta != 0).double().mean()),
+                   "logprob_byte_mismatches": byte_mismatches if byte_comparable else None,
                    "actor_logprob_mean": float(actor.mean()), "sampler_logprob_mean": float(sampler.mean()),
-                   "ratio_quantiles": torch.quantile(ratio, torch.tensor([0., .01, .05, .5, .95, .99, 1.], dtype=torch.float64)).tolist()}
+                   "ratio_quantiles": torch.quantile(ratio, levels).tolist(),
+                   "ratio_quantile_levels": levels.tolist(),
+                   "ratio_histogram_edges": edges.exp().tolist(),
+                   "ratio_histogram_counts": torch.histogram(delta, bins=edges).hist.tolist(),
+                   "ratio_histogram_underflow": int((delta < -4).sum()),
+                   "ratio_histogram_overflow": int((delta > 4).sum()),
+                   "ess": float(ratio.sum().square() / ratio.square().sum())}
             stream.write(json.dumps(row, allow_nan=False) + "\n")
 
 

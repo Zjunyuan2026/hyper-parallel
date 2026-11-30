@@ -44,6 +44,10 @@ class CatalogTests(unittest.TestCase):
                 infer = config["rollout"]["vllm"]
                 self.assertEqual(accelerator["tp"] * accelerator["dp_shard"], 16)
                 self.assertEqual(infer["tensor_parallel_size"] * infer["data_parallel_size"], 16)
+                self.assertEqual((accelerator["tp"], accelerator["dp_shard"], accelerator["cp"],
+                                  accelerator["pp"]), (4, 4, 1, 1))
+                self.assertEqual((infer["tensor_parallel_size"], infer["data_parallel_size"],
+                                  infer["context_parallel_size"], infer["decode_context_parallel_size"]), (2, 8, 1, 1))
                 self.assertTrue(accelerator["sequence_parallel"])
                 self.assertFalse(infer["sequence_parallel"])
                 self.assertEqual(train["prompt_batch_size"] * accelerator["dp_shard"], 128)
@@ -53,13 +57,20 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(config["evaluation"]["max_samples"], 500)
                 self.assertEqual(train["old_log_prob_source"], "actor")
                 self.assertTrue(config["rollout"]["collect_log_probs"])
+                self.assertEqual(config["logging"]["log_steps"], 1)
+                self.assertTrue(config["evaluation"]["enabled"])
                 self.assertEqual(train["router_replay"]["mode"], "disabled")
                 if row["model"] == "Qwen3-4B":
                     self.assertEqual(accelerator["ep"], 1)
                     self.assertNotIn("enable_expert_parallel", infer)
+                    self.assertNotIn("expert_parallel_size", infer)
                 else:
                     self.assertEqual(accelerator["ep"], 8)
                     self.assertEqual(accelerator["edp_shard"], 2)
+                    if infer["model_implementation"] == "native":
+                        self.assertTrue(infer["enable_expert_parallel"])
+                    else:
+                        self.assertEqual(infer["expert_parallel_size"], 16)
                 if row["train_g"]:
                     leaves = [entry["replace"]["implementation"]["num_leaves"]
                               for entry in train["plan_overrides"]

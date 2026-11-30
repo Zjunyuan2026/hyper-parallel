@@ -144,15 +144,38 @@ Source and model mounts are read-only; build metadata goes into private writable
 
 ## Performance and evidence
 
+The paper's core comparisons are recorded for every one of the nine recipes:
+
+| Claim | Core data | File |
+| --- | --- | --- |
+| Same-version numerical agreement | Actor/sampler mean logprob, absolute difference mean/max/nonzero fraction, sampled-logprob byte mismatches, K3, ratio quantiles/histogram | `numerics-global.jsonl` |
+| Learning behavior | Reward and fixed-test accuracy by step | `metrics.jsonl` |
+| End-to-end training cost | `timing_s/step`, `rollout/tokens_per_second`, generated token count and response length | `metrics.jsonl` |
+
+The raw sampled-token logprob pairs and action masks are retained for checking
+these summaries. `logprob_diff_mean` is the mean **absolute** difference;
+`logprob_diff_signed_mean` is the signed Actor-minus-sampler mean. Global statistics
+weight effective action tokens and do not average DP quantiles or count TP replicas.
+K3 here compares same-version implementations, separately from optimizer new/old KL.
+
+Upstream step time covers rollout through weight publication, including the evidence
+observer. It excludes evaluation, checkpoint saving and initial compilation. Report
+generated-token workloads alongside latency because response lengths may differ.
+Upstream device-memory peaks describe the logging training process; `resources.log`
+is device sampling. Neither is a measured peak across every inference worker.
+
 Use `--fixed-workload` for six fixed-weight rollout repeats (two warmups), repeated
 GSM8K prompts, prefix caching disabled and exactly the configured output length.
 This measures rollout cost, not RL step cost. The regular 50-step run measures the
 instrumented full step including evidence I/O. Do not silently subtract observer time.
 
-Use `--profile` in a separate run to capture CPU/NPU traces for three active steps
-after warmup. Exclude profiler runs from primary latency comparisons. Trace events
-are evidence for Attention, expert GEMM, PIK, communication and state-management
-breakdowns; the launcher does not invent unmeasured per-component timings.
+Use `--profile` in a separate run of at least six steps to capture training-process
+CPU/NPU traces for three active steps after warmup. A two-step run does not reach
+the active window. Exclude profiler runs from primary latency comparisons. These
+traces can support training Attention/GEMM/PIK/communication analysis; they do not
+capture the independent inference-worker processes. A complete rollout operator
+breakdown requires separate worker profiling. These optional breakdowns are not
+produced by the regular training runs.
 
 Outputs include:
 
