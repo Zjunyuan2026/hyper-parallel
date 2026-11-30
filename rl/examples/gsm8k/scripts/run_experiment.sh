@@ -53,11 +53,16 @@ mkdir -- "$site"
 export A3_RUNTIME_SITE="$site" A3_SOURCE_ROOT="$repo/rl" A3_SOURCE_RUNTIME=1
 cd "$result"
 unset PYTHONPATH
+# Rebuild the vendor environment after clearing inherited Python paths. The CANN
+# acl bindings are supplied through PYTHONPATH, not the Python installation.
+set +u
+source /usr/local/Ascend/cann/set_env.sh
+set -u
 # Install only binary dependencies; both RL modules execute from the read-only source mount.
 python -m pip install --no-index --no-deps --target "$site" \
   "$repo"/wheels/hyper_parallel-*.whl \
   "$repo"/wheels/flash_attn_npu-*.whl "$repo"/wheels/runtime/*.whl
-export PYTHONPATH="$repo/rl:$site"
+export PYTHONPATH="$repo/rl:$site${PYTHONPATH:+:$PYTHONPATH}"
 python "$repo/rl/a3_experiments/check_vllm.py" --output "$result"
 python "$repo/rl/a3_experiments/preflight.py" --root "$repo" --model "$model" --family "$model_name" --data "$data" --output "$result"
 config="$repo/rl/examples/gsm8k/configs/$experiment.yaml"

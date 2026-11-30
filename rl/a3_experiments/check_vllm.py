@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ============================================================================
-"""Check the actual vLLM platform and CLI in fresh processes before loading weights."""
+"""Check vLLM platform, worker imports and CLI before loading weights."""
 import argparse
 import json
 from pathlib import Path
@@ -28,6 +28,8 @@ def main() -> None:
     args.output.mkdir(parents=True, exist_ok=True)
     log = args.output / "vllm-preflight.log"
     check = (
+        "import acl; "
+        "from acl.rt import memcpy; "
         "from vllm.platforms import current_platform; "
         "from vllm.config import DeviceConfig; "
         "from vllm.plugins import load_plugins_by_group; "
@@ -35,6 +37,8 @@ def main() -> None:
         "assert DeviceConfig().device_type == 'npu'; "
         "p = load_plugins_by_group('vllm.general_plugins'); "
         "assert {'hyper_rl', 'a3_experiments'}.issubset(p); "
+        "from vllm_ascend.worker.worker import NPUWorker; "
+        "print('CANN_ACL_PATH', acl.__file__, flush=True); "
         "print('VLLM_ASCEND_SOURCE_PREFLIGHT_OK', flush=True)"
     )
     commands = [[sys.executable, "-c", check],
@@ -46,10 +50,11 @@ def main() -> None:
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
                 stream.flush()
                 print(log.read_text(), file=sys.stderr)
-                raise RuntimeError(f"vLLM platform/CLI preflight failed; see {log}") from error
+                raise RuntimeError(f"vLLM platform/worker/CLI preflight failed; see {log}") from error
     (args.output / "vllm-preflight.json").write_text(json.dumps({
-        "platform": "npu", "cli_serve_parser": "passed", "model_execution": "not_tested"}, indent=2))
-    print("vLLM Ascend platform and serve CLI preflight passed", flush=True)
+        "platform": "npu", "worker_import": "passed", "acl_import": "passed",
+        "cli_serve_parser": "passed", "model_execution": "not_tested"}, indent=2))
+    print("vLLM Ascend platform, worker imports and serve CLI preflight passed", flush=True)
 
 
 if __name__ == "__main__":
