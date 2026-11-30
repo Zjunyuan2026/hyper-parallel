@@ -9,7 +9,7 @@ set -euo pipefail
 scripts=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo=$(cd -- "$scripts/../../../../.." && pwd)
 share=${GSM8K_SHARE_ROOT:-/mnt/share/zjy1}
-data=${GSM8K_DATA:-$share/datasets/gsm8k-6400-500}
+data=${GSM8K_DATA:-$share/datasets/gsm8k/prepared-6400-500}
 image=${GSM8K_IMAGE:-hyper-rl:consistency-v0.30.0-cann9.2.1-a3-runtime-arm64}
 if [[ -f "$data/train.parquet" && -f "$data/test.parquet" ]]; then
   echo "Reusing $data; training preflight checks row counts and records hashes"

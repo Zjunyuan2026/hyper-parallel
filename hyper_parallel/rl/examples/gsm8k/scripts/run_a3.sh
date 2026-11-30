@@ -8,8 +8,17 @@
 set -euo pipefail
 scripts=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 repo=$(cd -- "$scripts/../../../../.." && pwd)
-experiment=${1:?Usage: run_a3.sh EXPERIMENT [50] [--dry-run|--profile]}
+experiment=${1:?Usage: run_a3.sh EXPERIMENT [50] [--dry-run|--profile]; run_a3.sh all 2}
 shift
+if [[ $experiment == all ]]; then
+  if (( $# == 0 )); then set -- 2; fi
+  for entry in dense_grpo dense_batch dense_full_g4 moe_grpo moe_batch moe_full_g4 \
+               moe_nonshared_g4_g2 moe_full_g8 moe_full_g16; do
+    echo "Starting experiment: $entry"
+    bash "$scripts/run_a3.sh" "$entry" "$@"
+  done
+  exit 0
+fi
 case "$experiment" in
   dense_grpo|dense_batch|dense_full_g4) model_name=Qwen3-4B ;;
   moe_grpo|moe_batch|moe_full_g4|moe_nonshared_g4_g2|moe_full_g8|moe_full_g16) model_name=Qwen3-30B-A3B ;;
@@ -21,7 +30,7 @@ if (( $# )) && [[ $1 =~ ^[0-9]+$ ]]; then steps=$1; shift; fi
 image=${GSM8K_IMAGE:-hyper-rl:consistency-v0.30.0-cann9.2.1-a3-runtime-arm64}
 share=${GSM8K_SHARE_ROOT:-/mnt/share/zjy1}
 model=${GSM8K_MODEL:-$share/models/$model_name}
-data=${GSM8K_DATA:-$share/datasets/gsm8k-6400-500}
+data=${GSM8K_DATA:-$share/datasets/gsm8k/prepared-6400-500}
 results=${GSM8K_RESULTS:-$share/rl-nine-experiments}
 command=(docker run --rm --network host --ipc host --privileged --shm-size 64g
   -v /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro

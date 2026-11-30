@@ -101,13 +101,23 @@ leaf-BMM/fixed-tree implementation is retained.
 
 ## Launch from an A3 host
 
+From the repository root, run all nine recipes for two steps with one command:
+
+```bash
+bash hyper_parallel/rl/examples/gsm8k/scripts/run_a3.sh all 2
+```
+
+The default data directory is `/mnt/share/zjy1/datasets/gsm8k/prepared-6400-500`.
+Runs are sequential and stop on the first failure. `all` defaults to two steps;
+use `all 50` for the complete experiment set, or append `--dry-run` to preview.
+
 Use Python 3.12 in a prepared ARM64 Ascend image with vLLM/vLLM-Ascend 0.30.0.
 The default image is `hyper-rl:consistency-v0.30.0-cann9.2.1-a3-runtime-arm64`.
 Override `GSM8K_IMAGE` if the same verified runtime has a different local tag.
 
 ```bash
 export GSM8K_SHARE_ROOT=/mnt/share/zjy1
-export GSM8K_DATA=$GSM8K_SHARE_ROOT/datasets/gsm8k-6400-500
+export GSM8K_DATA=$GSM8K_SHARE_ROOT/datasets/gsm8k/prepared-6400-500
 export GSM8K_RESULTS=$GSM8K_SHARE_ROOT/rl-nine-experiments
 runner=hyper_parallel/rl/examples/gsm8k/scripts/run_a3.sh
 bash "$runner" dense_grpo 50 --dry-run
