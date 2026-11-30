@@ -2,6 +2,7 @@
   "repository": "https://github.com/mindspore-ai/hyper-rl",
   "commit": "71e2ad9cb16f680dffb9ba54a2a17ab5c003bc39",
   "files": {
+    "examples/gsm8k/scripts/prepare_50step_data.py": "b028475f9e1f408a428527d7cedf741bc6d2a23fe0af7af9afb1f99789e5757d",
     ".artifacts/hyper_parallel-1.2.0.dev20261128+gcb2dabb5-cp312-cp312-linux_aarch64.whl": "ca9975fb970fc664c6dc6c9e3e72234857530aa90c20046890616e5aac559b60",
     ".artifacts/manifest.json": "a2c65dee57dba3429e141cee3d3809042aa48bc235cb02ea6069893cabd3a992",
     "hyper_rl/agentic/codex/cli_contract.py": "dfe2a677de0abe2180b498191481a185bbf63d7b86425d4e93f7fec0d8fdfe14",

@@ -11,6 +11,27 @@ Do not resample the test subset between methods. Preflight checks both row count
 and records file hashes. Evaluation runs before training, every 10 steps and at the
 end, using all 500 test questions each time.
 
+`scripts/run_a3.sh` prepares missing data automatically with CPU-only Docker:
+it first uses `GSM8K_SOURCE_DATA` (full RL-format 7473/1319 files), or the existing
+`$GSM8K_SHARE_ROOT/datasets/gsm8k/prepared` directory. If neither is available,
+it downloads the `main` configuration from `openai/gsm8k` on Hugging Face and
+converts question/answer columns for the unchanged upstream loader. Both paths
+use upstream's `random.Random(42).sample` separately per split and retain draw order.
+Downloaded source revision, source indices and file hashes go into `manifest.json`.
+Existing complete splits are reused. Partial/nonempty destinations are rejected.
+Raw-data conversion need not reproduce the historical RL-format parquet byte hash;
+use the original full RL-format inputs when reproducing that specific artifact.
+
+To prepare data before occupying any training devices:
+
+```bash
+bash hyper_parallel/rl/examples/gsm8k/scripts/prepare_data.sh
+```
+
+Set `GSM8K_SOURCE_DATA` for offline preparation, or `HF_ENDPOINT` for an accessible
+Hugging Face endpoint. Data acquisition needs pandas/pyarrow and, for downloads,
+huggingface_hub in the selected runtime image. No NPU initialization is required.
+
 ## Matrix
 
 | ID | Full model | Method | Training G | Rollout G |

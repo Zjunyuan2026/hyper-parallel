@@ -40,7 +40,8 @@ if (( $# )); then
   [[ $# == 1 && ( $1 == --profile || $1 == --fixed-workload ) ]] || { echo 'Only --profile, --fixed-workload or --dry-run is supported' >&2; exit 2; }
   command+=("$1")
 fi
-for directory in "$model" "$data"; do [[ -d "$directory" ]] || { echo "Missing $directory" >&2; exit 1; }; done
+[[ -d "$model" ]] || { echo "Missing $model" >&2; exit 1; }
+bash "$scripts/prepare_data.sh"
 mkdir -p -- "$results"
 # Preserve the original A3 launcher's strict process-table occupancy check.
 npu-smi info | python3 "$repo/a3_experiments/device_table.py"
