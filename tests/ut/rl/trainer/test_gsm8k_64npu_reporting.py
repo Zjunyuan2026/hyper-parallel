@@ -27,7 +27,7 @@ import yaml
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[4]
-EXAMPLES = ROOT / "hyper_parallel/rl/examples"
+EXAMPLES = ROOT / "a3_support"
 
 
 def load_script(name, path):
@@ -40,7 +40,7 @@ def load_script(name, path):
 
 class ReportingTests(unittest.TestCase):
     def test_observer_merges_final_evaluation_without_overwriting_training(self):
-        module = load_script("gsm8k64", EXAMPLES / "gsm8k/scripts/run_qwen3_moe_64npu.py")
+        module = load_script("gsm8k64", EXAMPLES / "legacy_gsm8k/scripts/run_qwen3_moe_64npu.py")
         with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {"RANK": "0"}):
             directory = Path(temporary)
             tracker = Mock()
@@ -54,7 +54,7 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(tracker.log.call_count, 3)
 
     def test_four_comparison_figures_keep_recorded_logp_and_time_scope(self):
-        plotting = EXAMPLES / "gsm8k/scripts"
+        plotting = EXAMPLES / "legacy_gsm8k/scripts"
         with patch.object(sys, "path", [str(plotting), *sys.path]):
             module = load_script("comparison64", plotting / "plot_comparison.py")
         with tempfile.TemporaryDirectory() as temporary:
@@ -64,7 +64,7 @@ class ReportingTests(unittest.TestCase):
                 run = root / mode
                 directory = run / "node0/run"
                 directory.mkdir(parents=True)
-                config = yaml.safe_load((EXAMPLES / "gsm8k/configs" /
+                config = yaml.safe_load((EXAMPLES / "legacy_gsm8k/configs" /
                     f"qwen3_30b_a3b_gsm8k_{mode}_64npu.yaml").read_text())
                 (directory / "config.yaml").write_text(yaml.safe_dump(config))
                 rows = []

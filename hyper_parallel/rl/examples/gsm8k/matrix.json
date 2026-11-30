@@ -1,0 +1,110 @@
+[
+  {
+    "id": "dense_grpo",
+    "model": "Qwen3-4B",
+    "method": "grpo",
+    "config": "configs/dense_grpo.yaml",
+    "train_g": null,
+    "rollout_g": null,
+    "batch_policy": false,
+    "plain_sp": true,
+    "strict_equal": false,
+    "a3_validated": false
+  },
+  {
+    "id": "dense_batch",
+    "model": "Qwen3-4B",
+    "method": "batch",
+    "config": "configs/dense_batch.yaml",
+    "train_g": null,
+    "rollout_g": null,
+    "batch_policy": true,
+    "plain_sp": true,
+    "strict_equal": false,
+    "a3_validated": false
+  },
+  {
+    "id": "dense_full_g4",
+    "model": "Qwen3-4B",
+    "method": "full_g4",
+    "config": "configs/dense_full_g4.yaml",
+    "train_g": 4,
+    "rollout_g": 4,
+    "batch_policy": true,
+    "plain_sp": false,
+    "strict_equal": true,
+    "a3_validated": false
+  },
+  {
+    "id": "moe_grpo",
+    "model": "Qwen3-30B-A3B",
+    "method": "grpo",
+    "config": "configs/moe_grpo.yaml",
+    "train_g": null,
+    "rollout_g": null,
+    "batch_policy": false,
+    "plain_sp": true,
+    "strict_equal": false,
+    "a3_validated": false
+  },
+  {
+    "id": "moe_batch",
+    "model": "Qwen3-30B-A3B",
+    "method": "batch",
+    "config": "configs/moe_batch.yaml",
+    "train_g": null,
+    "rollout_g": null,
+    "batch_policy": true,
+    "plain_sp": true,
+    "strict_equal": false,
+    "a3_validated": false
+  },
+  {
+    "id": "moe_full_g4",
+    "model": "Qwen3-30B-A3B",
+    "method": "full_g4",
+    "config": "configs/moe_full_g4.yaml",
+    "train_g": 4,
+    "rollout_g": 4,
+    "batch_policy": true,
+    "plain_sp": false,
+    "strict_equal": true,
+    "a3_validated": false
+  },
+  {
+    "id": "moe_nonshared_g4_g2",
+    "model": "Qwen3-30B-A3B",
+    "method": "nonshared_g4_g2",
+    "config": "configs/moe_nonshared_g4_g2.yaml",
+    "train_g": 4,
+    "rollout_g": 2,
+    "batch_policy": true,
+    "plain_sp": false,
+    "strict_equal": false,
+    "a3_validated": false
+  },
+  {
+    "id": "moe_full_g8",
+    "model": "Qwen3-30B-A3B",
+    "method": "full_g8",
+    "config": "configs/moe_full_g8.yaml",
+    "train_g": 8,
+    "rollout_g": 8,
+    "batch_policy": true,
+    "plain_sp": false,
+    "strict_equal": true,
+    "a3_validated": false
+  },
+  {
+    "id": "moe_full_g16",
+    "model": "Qwen3-30B-A3B",
+    "method": "full_g16",
+    "config": "configs/moe_full_g16.yaml",
+    "train_g": 16,
+    "rollout_g": 16,
+    "batch_policy": true,
+    "plain_sp": false,
+    "strict_equal": true,
+    "a3_validated": false
+  }
+]

@@ -22,7 +22,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-SCRIPT = ROOT / "hyper_parallel/rl/examples/gsm8k/scripts/configure_qwen3_shared_paths.sh"
+SCRIPT = ROOT / "a3_support/legacy_gsm8k/scripts/configure_qwen3_shared_paths.sh"
 BASH = ("C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else shutil.which("bash"))
 
 

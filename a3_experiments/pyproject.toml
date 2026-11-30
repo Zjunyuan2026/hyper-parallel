@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyper-rl-a3-experiments"
+version = "0.1.0"
+requires-python = ">=3.10,<3.13"
+
+[project.entry-points."vllm.general_plugins"]
+a3_experiments = "a3_experiments.hooks:install_worker_hooks"
+
+[tool.setuptools]
+packages = ["a3_experiments"]
+package-dir = {a3_experiments = "."}

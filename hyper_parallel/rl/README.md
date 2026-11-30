@@ -1,4 +1,4 @@
-> This branch retains only full Qwen3-30B-A3B GSM8K native/unified launch recipes for one node (16 NPUs) and four nodes (64 NPUs). See [the current launch guide](examples/gsm8k/README.md). Other task descriptions below document runtime capabilities; their example applications are no longer shipped.
+> Active RL experiments: the nine single-node 16-NPU configurations in [GSM8K](examples/gsm8k/README.md). They use unchanged official Hyper-RL and its supplied HyperParallel wheel through a private runtime installation. Preserved A3 deployment files are in `a3_support/`; this embedded `rl` package is legacy and is not the active experiment runtime.
 
 <!-- markdownlint-disable MD033 -->
 

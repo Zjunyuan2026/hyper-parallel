@@ -1,0 +1,21 @@
+{
+  "agent.py": "a3ddf1f1fedf410de7b1e464bb9d0e2c40fb9626a5cc7ba3127aff472138fece",
+  "configs/qwen3_30b_a3b_gsm8k_native_16npu.yaml": "2d758bc1ae066443cda2cdd92f4eb835b21cbdb5e42178c384cdc40ade572ce5",
+  "configs/qwen3_30b_a3b_gsm8k_native_64npu.yaml": "458291af7cecacf99202f9c62c0a0f7b5535d111e1e9ffb551b47af6dc1c7dd5",
+  "configs/qwen3_30b_a3b_gsm8k_unified_16npu.yaml": "fbcaa520057595efca8b797640a1b282241f70fd2cd5a8b23735ff632c9ebcc1",
+  "configs/qwen3_30b_a3b_gsm8k_unified_64npu.yaml": "bb06d5c5b635e47dac43a21504cbd21c1c45812ee424d5138bf6c59c999cf4f8",
+  "README.md": "6ed211b4e0576f7cf4b41992ba33a44cc2c9d9e6eeb21ae1ef458ae4588312de",
+  "README.zh.md": "6ed211b4e0576f7cf4b41992ba33a44cc2c9d9e6eeb21ae1ef458ae4588312de",
+  "README_64npu.md": "4683c35bcfa2ed7aa1f9c9159da2a984d593fedd804c04888094164cffab7766",
+  "scripts/configure_qwen3_shared_paths.sh": "3fbef3ebf7ee0e69b36f153d5d8286e4067d62cc495297d765d6e071d1577f50",
+  "scripts/plot_comparison.py": "433275ee102cdc142343746f28b46717cd34b85cb6f3f28997207aa97587e93d",
+  "scripts/plot_training.py": "75c431e4262228559989f9f3653a56174403eaace5645cfd4f9a8ec87399bc96",
+  "scripts/prepare_baseline_data.py": "1b9716c6c28604a2477f6ee7bd0f6661a0337ecbff8379b70478bf6c489ed658",
+  "scripts/run_qwen3_moe_16npu.sh": "9849be3eb853ca31ac528d4218f39798b1223d2771e58ff97ab0ae78346657e7",
+  "scripts/run_qwen3_moe_64npu.py": "08fea5241671fccb3bbe6bd6b97115ab31d5033057ecc1e00c1353a5d683dea7",
+  "scripts/run_qwen3_moe_64npu.sh": "cf60a4a813fe1c91678d6fd64e3e397f2d3f321f466cc72c12b82cb5fd1bccc6",
+  "scripts/run_qwen3_moe_cluster.py": "402166815604cd45b986027767dfb776e28640395383aa401e729423215caddf",
+  "scripts/run_qwen3_moe_cluster.sh": "fb7ad82ca8874e6e028e509c0256e4a5f319fe21bc72b9a4350e92e14f4eabcb",
+  "tools.py": "77869ba9706d6bbfdd639d36f54243a2f798e222c099daa6934b3a527994e4d4",
+  "__init__.py": "33845c581649b236bd9c96128f80a60a81d9cb0e795f15abe28fdd501257b9cb"
+}

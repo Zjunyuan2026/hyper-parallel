@@ -19,7 +19,7 @@ import operator
 from functools import lru_cache
 from typing import Callable
 
-from rl.agentic.tools import ToolRegistry
+from hyper_rl.agentic.tools import ToolRegistry
 
 
 _BINARY_OPERATORS: dict[type[ast.operator], Callable[[float, float], float]] = {

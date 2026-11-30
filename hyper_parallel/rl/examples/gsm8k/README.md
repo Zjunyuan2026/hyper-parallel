@@ -1,55 +1,140 @@
-# GSM8K: full Qwen3-30B-A3B
+# Nine GSM8K experiments on one A3 node
 
-This branch keeps two training deployments, each with native and unified execution.
-Both use the complete 48-layer, 128-expert checkpoint. Other runnable examples have been removed.
+This is the active RL example catalog. All nine recipes use 16 **logical NPUs**,
+50 synchronous GRPO steps, complete checkpoints, BF16, and the same 6400/500
+GSM8K split. A3 device acceptance has **not** been performed. Do not interpret
+configuration checks or A2 tests as a completed A3 experiment.
 
-| Deployment | Training | Rollout | Entry |
-| --- | --- | --- | --- |
-| One node, 16 NPUs | TP2/FSDP8/EP8/EDP2/CP1, SP off | TP2/DP8/EP16, SP off | [16-NPU launcher](scripts/run_qwen3_moe_16npu.sh) |
-| Four nodes, 64 NPUs | TP4/FSDP8/EP8/EDP8/CP2, SP off | Per node: TP2/DP8/EP16, SP off | [Cluster controller](scripts/run_qwen3_moe_cluster.sh) |
+Use exactly the same `train.parquet` (6400 questions from the GSM8K training split)
+and `test.parquet` (500 fixed questions from the GSM8K test split) for every recipe.
+Do not resample the test subset between methods. Preflight checks both row counts
+and records file hashes. Evaluation runs before training, every 10 steps and at the
+end, using all 500 test questions each time.
 
-These are the existing recipes, not the proposed TP4/SP-on experiment matrix.
-Recipe availability does not establish real-device numerical or learning acceptance.
+## Matrix
 
-## One node: 50 steps
+| ID | Full model | Method | Training G | Rollout G |
+| --- | --- | --- | --- | --- |
+| dense_grpo | Qwen3-4B | Original numerical path | none | none |
+| dense_batch | Qwen3-4B | Native model + Level 3 on both sides | none | none |
+| dense_full_g4 | Qwen3-4B | Complete unified execution | 4 | 4 |
+| moe_grpo | Qwen3-30B-A3B | Original numerical path, R3 off | none | none |
+| moe_batch | Qwen3-30B-A3B | Native model + Level 3 on both sides, R3 off | none | none |
+| moe_full_g4 | Qwen3-30B-A3B | Complete unified execution | 4 | 4 |
+| moe_nonshared_g4_g2 | Qwen3-30B-A3B | Explicit inference arithmetic perturbation | 4 | 2 |
+| moe_full_g8 | Qwen3-30B-A3B | Complete unified execution | 8 | 8 |
+| moe_full_g16 | Qwen3-30B-A3B | Complete unified execution | 16 | 16 |
 
-Run inside a prepared Ascend container with the checkout and RL runtime installed.
-Set model/data/result paths visible inside the container. The unified mode requires
-the patched V4 wheel and matching runtime dependencies described in [the runtime guide](../../docker/README.md).
+Dense training: TP4/FSDP4/EP1/CP1/SP=true; rollout: TP2/DP8/EP1/PCP1/SP=false.
+MoE training: TP4/FSDP4/EP8/EDP2/CP1/SP=true; rollout: TP2/DP8/EP16/PCP1/SP=false.
+PP and DCP are 1. EP is a grouping of existing ranks, not another device multiplier.
+FSDP4 x 32 questions/rank x 8 responses = 128 questions and 1024 responses per step.
+All methods use the Actor-recomputed old-policy anchor while independently retaining
+the sampler probabilities. This follows the official recipe; it is not sampler-anchor GRPO.
+
+The full method also changes Attention and MoE execution adapters. Its improvement
+over the Batch group must not be attributed to PIK alone. Level 3 installation
+is not proof that every grouped GEMM is batch invariant; run numerical acceptance.
+
+## Immutable upstream and A3 support
+
+`vendor/hyper-rl` contains byte-identical official Hyper-RL source and its supplied
+HyperParallel wheel. `UPSTREAM_LOCK.json` fixes source identity and every copied file hash.
+No official runtime file is edited. Fork-owned process hooks live in `a3_experiments`.
+The wheel is `1.2.0.dev20261128+gcb2dabb5`, SHA256
+`ca9975fb970fc664c6dc6c9e3e72234857530aa90c20046890616e5aac559b60`.
+The upstream artifact manifest describes it as a build from the pinned upstream
+commit, not an official published release.
+
+Existing A3 wheels under `wheels/` are unchanged. Original A3 single-node and cluster
+scripts/configurations are preserved, with hashes, under `a3_support/legacy_gsm8k`.
+They are historical support references, not additional active experiment entries.
+The new host launcher retains the A3 image, shared-root defaults, driver mounts,
+port separation, thread budgeting and resource sampling conventions.
+
+The official RL gate only accepts SP with PIK. For the two native controls, an
+explicit adapter validates the restricted TP4/CP1/PP1/dense-logprob configuration,
+then uses HP's ordinary SP layout implementation without installing PIK. It also
+provides Actor sequence padding and global RoPE positions for both roles.
+It preserves the global padding/causal mask across the embedding SP boundary,
+using the original NPU Attention kernel. No PIK is inserted into the controls.
+This integration requires the supplied A2/real-device acceptance checks; it is
+not established merely by changing a validation flag.
+
+Isolated A2 checks passed for all nine resolved configurations and for tiny-model
+TP4/SP forward plus production Actor optimizer updates: Dense original/full-G4,
+and MoE original/Batch/full-G4. Separate two-device PIK tests passed byte comparisons
+between TP1 and TP2 for G4/G8/G16 and checked the actual G2 perturbation hook against
+an independent G2 reference. CPU tests cover source identities, control variables,
+probability recording, version rejection and the installed inference worker hook.
+These checks do not include a complete rollout-training loop or either complete
+model's 50-step run. Full-model memory capacity, TP4/TP2 acceptance and A3 behavior
+remain to be established on the target server.
+
+For the nonshared-G experiment, the normal G4 shared payload/structure audit runs
+first. Before graph capture, the inference PIK contexts are explicitly prepared
+again with G2. Worker JSON reports mark this as an intentional numerical contract
+perturbation. The upstream G4 fingerprint does not certify the ablated arithmetic.
+The G2 two-leaf inference shortcut is disabled in this ablation so the generic
+leaf-BMM/fixed-tree implementation is retained.
+
+## Launch from an A3 host
+
+Use Python 3.12 in a prepared ARM64 Ascend image with vLLM/vLLM-Ascend 0.30.0.
+The default image is `hyper-rl:consistency-v0.30.0-cann9.2.1-a3-runtime-arm64`.
+Override `GSM8K_IMAGE` if the same verified runtime has a different local tag.
 
 ```bash
-export GSM8K_MODEL=/models/Qwen3-30B-A3B
-export GSM8K_DATA=/data/gsm8k-6400-500
-export GSM8K_RESULTS=/results/gsm8k
-bash hyper_parallel/rl/examples/gsm8k/scripts/run_qwen3_moe_16npu.sh native 50
-bash hyper_parallel/rl/examples/gsm8k/scripts/run_qwen3_moe_16npu.sh unified 50
+export GSM8K_SHARE_ROOT=/mnt/share/zjy1
+export GSM8K_DATA=$GSM8K_SHARE_ROOT/datasets/gsm8k-6400-500
+export GSM8K_RESULTS=$GSM8K_SHARE_ROOT/rl-nine-experiments
+runner=hyper_parallel/rl/examples/gsm8k/scripts/run_a3.sh
+bash "$runner" dense_grpo 50 --dry-run
+bash "$runner" dense_grpo 50
+bash "$runner" dense_batch 50
+bash "$runner" dense_full_g4 50
+bash "$runner" moe_grpo 50
+bash "$runner" moe_batch 50
+bash "$runner" moe_full_g4 50
+bash "$runner" moe_nonshared_g4_g2 50
+bash "$runner" moe_full_g8 50
+bash "$runner" moe_full_g16 50
 ```
 
-The one-node launcher defaults to three smoke-test steps; pass 50 explicitly.
-Run native and unified sequentially on the same reserved devices.
+Run sequentially. Each model is resolved under `$GSM8K_SHARE_ROOT/models`, or set
+`GSM8K_MODEL` explicitly. Each invocation owns a fresh result directory. Start with
+2-step smoke checks. The full methods fail before updating if global same-version
+sampled-token log-probabilities differ; the nonshared-G ablation records differences.
 
-## Four nodes: 50 steps
+The container launcher installs the pinned wheel, unchanged Hyper-RL and the adapter
+into a private `runtime-site`. It never runs `pip install -e .` on this checkout.
+It records imported paths and rejects the wrong HyperParallel version/source.
+Source and model mounts are read-only; build metadata goes into private writable copies.
 
-Run from one controller with Docker and noninteractive SSH access to the nodes.
-The controller selects four idle nodes and starts one worker container per node.
-Review hosts, shared paths and image settings in [the four-node guide](README_64npu.md).
+## Performance and evidence
 
-```bash
-bash hyper_parallel/rl/examples/gsm8k/scripts/run_qwen3_moe_cluster.sh native 50
-bash hyper_parallel/rl/examples/gsm8k/scripts/run_qwen3_moe_cluster.sh consistency 50
-```
+Use `--fixed-workload` for six fixed-weight rollout repeats (two warmups), repeated
+GSM8K prompts, prefix caching disabled and exactly the configured output length.
+This measures rollout cost, not RL step cost. The regular 50-step run measures the
+instrumented full step including evidence I/O. Do not silently subtract observer time.
 
-The cluster entry defaults to consistency mode and 50 steps; consistency is an alias for unified.
-Use --dry-run to inspect the plan without contacting hosts.
+Use `--profile` in a separate run to capture CPU/NPU traces for three active steps
+after warmup. Exclude profiler runs from primary latency comparisons. Trace events
+are evidence for Attention, expert GEMM, PIK, communication and state-management
+breakdowns; the launcher does not invent unmeasured per-component timings.
 
-## Retained files
+Outputs include:
 
-- Four YAML recipes: native/unified for [16 NPUs](configs/qwen3_30b_a3b_gsm8k_native_16npu.yaml)
-  and [64 NPUs](configs/qwen3_30b_a3b_gsm8k_native_64npu.yaml).
-- The cluster controller, per-node worker and reporting helper are parts of one launch chain.
-- Shared-path setup, [data preparation](scripts/prepare_baseline_data.py), and GSM8K agent/tools remain required.
-- Legacy YAML data needed by runtime tests lives under ../../tests/fixtures/recipes;
-  it is not a supported launch catalog.
+- `resolved_config.json`, `environment.json`, `imports.json`: actual settings and origins.
+- `metrics.jsonl`: original upstream reward, validation, gradients, timing and throughput metrics.
+- `raw/rank*/step*.pt`: independent log-probability pairs, token sequences, masks, trajectory IDs and versions.
+- `numerics-rank*.jsonl`: per-DP-shard FP64 K3, ratio distribution, log-probability and byte differences.
+- `ablation-worker-*.json`: actual perturbed G for the nonshared-G experiment.
+- `resources.log`: host and NPU memory samples; `profiler/`: optional traces.
+- `completed.json` and final checkpoint for a successfully completed training run.
 
-Each run records its effective configuration, training log, environment and resource samples.
-The cluster reporting helper also writes metrics and comparison plots.
+Raw files are emitted once per TP group. Per-rank ratio quantiles must not be
+averaged: use `python -m a3_experiments.aggregate RESULT_DIR` for token-weighted
+global statistics. The byte observer compares sampled-token log-probability storage,
+not full-vocabulary logits. Full-logit/pre-fill/decode byte validation remains a
+separate numerical acceptance task; a zero K3 alone does not prove it.

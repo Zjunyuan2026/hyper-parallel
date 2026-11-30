@@ -1,1 +1,3 @@
 hyper_parallel/rl/examples/gsm8k/scripts/*.sh text eol=lf
+vendor/hyper-rl/** -text
+a3_support/legacy_gsm8k/** -text

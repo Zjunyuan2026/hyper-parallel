@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyper_rl"
+version = "0.1.0"
+description = "Standalone HyperRL training runtime built on HyperParallel"
+requires-python = ">=3.10,<3.13"
+dynamic = ["dependencies"]
+
+[project.scripts]
+hyper-rl = "hyper_rl.cli:main"
+
+[project.entry-points."vllm.general_plugins"]
+hyper_rl = "hyper_rl.rollout.vllm_plugin:install_runtime_hooks"
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["hyper_rl", "hyper_rl.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/ut"]
+python_files = ["test_*.py", "agentic_ut.py"]

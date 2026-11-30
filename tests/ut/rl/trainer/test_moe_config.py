@@ -68,7 +68,7 @@ def test_moe_runtime_uses_public_recipe_and_native_rollout(moe_config: dict) -> 
 @pytest.mark.parametrize("implementation", ["native", "unified"])
 def test_16npu_moe_recipe_separates_update_and_rollout_residency(moe_config, tmp_path, monkeypatch, implementation):
     """Exercise the colocated validation gate and both roles' resolved FSDP policies."""
-    recipes = Path(rl.__file__).resolve().parent.parent / "examples/gsm8k/configs"
+    recipes = Path(__file__).resolve().parents[4] / "a3_support/legacy_gsm8k/configs"
     recipe = yaml.safe_load((recipes / f"qwen3_30b_a3b_gsm8k_{implementation}_16npu.yaml").read_text())
     recipe["model"].update(weights_path=str(tmp_path), tokenizer_path=str(tmp_path))
     for split, field in (("train", "train_path"), ("test", "test_path")):

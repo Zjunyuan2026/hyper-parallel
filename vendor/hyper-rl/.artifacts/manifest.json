@@ -1,0 +1,12 @@
+{
+  "distribution": "hyper_parallel",
+  "version": "1.2.0.dev20261128+gcb2dabb5",
+  "filename": "hyper_parallel-1.2.0.dev20261128+gcb2dabb5-cp312-cp312-linux_aarch64.whl",
+  "sha256": "ca9975fb970fc664c6dc6c9e3e72234857530aa90c20046890616e5aac559b60",
+  "size_bytes": 6756838,
+  "source_repository": "https://github.com/mindspore-ai/hyper-parallel",
+  "source_commit": "cb2dabb516bcbbb8a46a6abf62f29cd1f0b3f08d",
+  "python": "CPython 3.12",
+  "platform": "Linux aarch64",
+  "version_note": "Built from the pinned upstream commit; not an official upstream release."
+}

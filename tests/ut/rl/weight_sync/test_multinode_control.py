@@ -68,7 +68,7 @@ class MultiNodeTests(unittest.TestCase):
                 error_sync.assert_called_once_with(None, "pause")
 
     def test_recipes_keep_global_batch_and_pr_arithmetic(self):
-        configs = ROOT / "hyper_parallel/rl/examples/gsm8k/configs"
+        configs = ROOT / "a3_support/legacy_gsm8k/configs"
         for mode in ("native", "unified"):
             original = yaml.safe_load((configs / f"qwen3_30b_a3b_gsm8k_{mode}_16npu.yaml").read_text())
             actual = yaml.safe_load((configs / f"qwen3_30b_a3b_gsm8k_{mode}_64npu.yaml").read_text())
@@ -104,7 +104,7 @@ class MultiNodeTests(unittest.TestCase):
         dist.broadcast_object_list.assert_not_called()
 
     def test_validator_accepts_local_rollout_and_rejects_invalid_local_world(self):
-        configs = ROOT / "hyper_parallel/rl/examples/gsm8k/configs"
+        configs = ROOT / "a3_support/legacy_gsm8k/configs"
         for mode in ("native", "unified"):
             config = yaml.safe_load((configs / f"qwen3_30b_a3b_gsm8k_{mode}_64npu.yaml").read_text())
             model = SimpleNamespace(family="qwen3_moe")

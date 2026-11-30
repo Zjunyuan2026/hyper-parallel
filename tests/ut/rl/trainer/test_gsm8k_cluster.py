@@ -24,10 +24,11 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[4]
-SCRIPT = ROOT / "hyper_parallel/rl/examples/gsm8k/scripts/run_qwen3_moe_cluster.py"
+SCRIPT = ROOT / "a3_support/legacy_gsm8k/scripts/run_qwen3_moe_cluster.py"
 SPEC = importlib.util.spec_from_file_location("gsm8k_cluster", SCRIPT)
 cluster = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(cluster)
+cluster.ROOT = ROOT
 IDLE = "| Process id | Process name |\n| No running processes found |"
 
 

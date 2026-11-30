@@ -17,20 +17,20 @@
 import json
 from typing import TYPE_CHECKING, Any, Awaitable, Optional, Union
 
-from rl.agentic.core.chat_template import CHAT_TEMPLATE_MESSAGES
-from rl.agentic.core.types import (
+from hyper_rl.agentic.core.chat_template import CHAT_TEMPLATE_MESSAGES
+from hyper_rl.agentic.core.types import (
     Action, EpisodeContext, InteractionMode, Observation, RewardResult, Transition, TurnContext,
 )
-from rl.agentic.envs.environment import ENVIRONMENTS, ToolEnvironment
-from rl.agentic.tools import INTERACTION_PROTOCOLS, ToolExecutor
-from rl.algorithm.reward import extract_answer
-from rl.data.contracts import PromptRecord, Trajectory
+from hyper_rl.agentic.envs.environment import ENVIRONMENTS, ToolEnvironment
+from hyper_rl.agentic.tools import INTERACTION_PROTOCOLS, ToolExecutor
+from hyper_rl.algorithm.reward import extract_answer
+from hyper_rl.data.contracts import PromptRecord, Trajectory
 
 from examples.gsm8k.tools import build_calculator_registry
 
 # Rule-only agents need no reward service dependency at import time.
 if TYPE_CHECKING:
-    from rl.reward_model.client import RewardModelClient
+    from hyper_rl.reward_model.client import RewardModelClient
 
 PROMPT_INSTRUCTION = 'Let\'s think step by step and output the final answer after "####".'
 _MULTI_TURN_PROMPT = """Solve the math problem carefully. You may call the calculator.

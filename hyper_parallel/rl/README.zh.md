@@ -1,4 +1,4 @@
-> This branch retains only full Qwen3-30B-A3B GSM8K native/unified launch recipes for one node (16 NPUs) and four nodes (64 NPUs). See [the current launch guide](examples/gsm8k/README.md). Other task descriptions below document runtime capabilities; their example applications are no longer shipped.
+> Active RL experiments: the nine single-node 16-NPU configurations in [GSM8K](examples/gsm8k/README.md). They use unchanged official Hyper-RL and its supplied HyperParallel wheel through a private runtime installation. Preserved A3 deployment files are in `a3_support/`; this embedded `rl` package is legacy and is not the active experiment runtime.
 
 <!-- markdownlint-disable MD033 -->
 
@@ -133,7 +133,7 @@ npu-smi info
 
 ### 示例一：Qwen 基础训练
 
-[Qwen3-4B GSM8K 示例](examples/gsm8k/README.zh.md#运行训练)提供 native 和 unified 八卡 GRPO 启动命令。两组均使用 6,400 道训练题，每步 128 题 × 8 个回答，在 500 道验证题上评估。第 50 步 native 为 94.4%，unified 为 93.0%。逐步曲线和性能口径见[实测结果](examples/gsm8k/README.zh.md#50-步结果)。
+[Qwen3-4B GSM8K 示例](examples/gsm8k/README.md)提供 native 和 unified 八卡 GRPO 启动命令。两组均使用 6,400 道训练题，每步 128 题 × 8 个回答，在 500 道验证题上评估。第 50 步 native 为 94.4%，unified 为 93.0%。逐步曲线和性能口径见[实测结果](examples/gsm8k/README.md)。
 早期的独立 Codex 运行达到 93.0%。历史 verl 使用当时的运行栈，在 8×64 GiB 上达到 91.4%。32 GiB verl 配方仍待完整验收。
 单步功能检查可在任一启动命令后追加 `--train.max_steps=1`。
 
@@ -193,7 +193,7 @@ train:
 GSM8K Docker 脚本和 Search-R1 启动器支持追加 `--train.model_init_cpu_threads=8`、
 `--rollout.vllm.sleep_level=2`；直接使用 `train_rl.py` 时采用同一覆盖形式。
 非 MoE 配方不添加 R3 开关；四卡 MoE Codex 配方默认 `disabled`，
-运行及启用方法见 [GSM8K Qwen3-30B-A3B Codex 示例](examples/gsm8k/README.zh.md)。
+运行及启用方法见 [GSM8K Qwen3-30B-A3B Codex 示例](examples/gsm8k/README.md)。
 R3 配置、实现边界和核心验证入口见 [MoE 与 Agent 指南](docs/moe_code_agent.zh.md)。
 
 ---
@@ -236,7 +236,7 @@ def build_environment(context: EpisodeContext) -> GSM8KMultiTurnEnvironment:
     return env
 ```
 
-在完整训练 YAML 中使用 [GSM8K 多轮配置](examples/gsm8k/README.zh.md#奖励与-agent-交互)的 `agentic` 设置，并将 `module_path` 改为 `examples.gsm8k.custom_reward`、`environment` 改为 `custom_gsm8k`。该示例只替换多轮任务的终局评分，不修改 Trainer 或权重发布流程。
+在完整训练 YAML 中使用 [GSM8K 多轮配置](examples/gsm8k/README.md)的 `agentic` 设置，并将 `module_path` 改为 `examples.gsm8k.custom_reward`、`environment` 改为 `custom_gsm8k`。该示例只替换多轮任务的终局评分，不修改 Trainer 或权重发布流程。
 
 GSM8K 的规则评分与模型评分都在 [agent.py](examples/gsm8k/agent.py)。不配置顶层 `reward_model` 时使用规则奖励；
 使用模型评分配方并设置

@@ -1,0 +1,6 @@
+hyper_parallel==1.2.0.dev20261128+gcb2dabb5
+torch>=2.9
+pandas>=2
+pyarrow>=14
+requests>=2.31
+PyYAML>=6
