@@ -1,3 +1,5 @@
+> This branch retains only full Qwen3-30B-A3B GSM8K native/unified launch recipes for one node (16 NPUs) and four nodes (64 NPUs). See [the current launch guide](examples/gsm8k/README.md). Other task descriptions below document runtime capabilities; their example applications are no longer shipped.
+
 <!-- markdownlint-disable MD033 -->
 
 <h1 align="center">
@@ -36,7 +38,7 @@ HyperParallel-RL 是面向 LLM、VLM、世界模型、具身智能和 Agentic AI
 
 ## 🌟 Why HyperParallel-RL
 
-可选 [OPD/MOPD](examples/distillation/README.zh.md) 复用同步训练链路，支持单教师、按样本路由的多教师、
+可选 OPD/MOPD 复用同步训练链路，支持单教师、按样本路由的多教师、
 纯蒸馏或与任务 RL 联合优化；当前目标为 sampled k1 PG，要求 tokenizer 严格兼容。
 
 ### 🪶 极简易用
@@ -140,7 +142,7 @@ npu-smi info
 
 ### 示例二：Agentic 多轮交互
 
-**Qwen3-4B + Search-R1, two Ascend devices.** The Codex agent searches per-question HotpotQA article files in an isolated container. Prepare data with [prepare_data.py](examples/search_r1/prepare_data.py), then follow the [Search-R1 procedure](docs/search_r1.zh.md).
+**Qwen3-4B + Search-R1, two Ascend devices.** The Codex agent searches per-question HotpotQA article files in an isolated container. Prepare data with prepare_data.py, then follow the [Search-R1 procedure](docs/search_r1.zh.md).
 
 ```bash
 cd hyper_parallel/rl
@@ -149,9 +151,9 @@ bash examples/search_r1/scripts/run_search_r1.sh 0,1 2 /absolute/path/to/prepare
 
 The script uses the unified ARM64 image and verifies optimizer updates, episode artifacts, and the final checkpoint. Reserve both devices and supply the local model and prepared data paths as described in the procedure.
 
-Other entries: [single-turn code](examples/code/README.zh.md), [program agents](docs/agentic_rl.zh.md), [rollout](docs/vllm_rollout.zh.md).
+Other entries: single-turn code, [program agents](docs/agentic_rl.zh.md), [rollout](docs/vllm_rollout.zh.md).
 
-**Qwen3.5-9B + SWE-Smith Code Agent.** 按 [使用说明](examples/swe_smith/README.zh.md) 准备数据和任务镜像，
+**Qwen3.5-9B + SWE-Smith Code Agent.** 按 使用说明 准备数据和任务镜像，
 先用 `examples.swe_smith.infer` 独立检查求解，再用 `train_rl.py` 和模型配方训练。
 支持本地或 SSH 远端 Docker；与 Search-R1 共用程序扩展及 Trainer。
 已验证范围和后续限制见 [开发说明](docs/swe_smith.zh.md)。
@@ -237,7 +239,7 @@ def build_environment(context: EpisodeContext) -> GSM8KMultiTurnEnvironment:
 在完整训练 YAML 中使用 [GSM8K 多轮配置](examples/gsm8k/README.zh.md#奖励与-agent-交互)的 `agentic` 设置，并将 `module_path` 改为 `examples.gsm8k.custom_reward`、`environment` 改为 `custom_gsm8k`。该示例只替换多轮任务的终局评分，不修改 Trainer 或权重发布流程。
 
 GSM8K 的规则评分与模型评分都在 [agent.py](examples/gsm8k/agent.py)。不配置顶层 `reward_model` 时使用规则奖励；
-使用[模型评分配方](examples/gsm8k/configs/qwen3_4b_gsm8k_model_reward.yaml)并设置
+使用模型评分配方并设置
 `reward_model.scorer: examples.gsm8k.agent:score_gsm8k_environment_reward` 时，生成结束后调用 RM 评分。
 共设备切换及配置要求见 [RM 文档](docs/reward_model.md)。
 
@@ -255,12 +257,12 @@ GSM8K 的规则评分与模型评分都在 [agent.py](examples/gsm8k/agent.py)�
 | 能力 | 状态 | 范围 |
 | :--- | :---: | :--- |
 | **同步 GRPO** | ✅ | 采样、学习、发布、评估与恢复；advantage / loss 可扩展，无需 Ray |
-| **GSPO** | 🧪 | Qwen3 dense 的[完整配方](examples/gsm8k/configs/qwen3_4b_gsm8k_gspo.yaml)、序列归一化 Actor 和指标已接入；NPU ST 待运行 |
-| **共卡 Reward Model** | 🧪 | 可选冻结 vLLM RM 客户端、生成后评分回调和[Qwen3 Dense 配方](examples/gsm8k/configs/qwen3_4b_gsm8k_model_reward.yaml)已接入；真实 NPU 验收待运行 |
+| **GSPO** | 🧪 | Qwen3 dense 的完整配方、序列归一化 Actor 和指标已接入；NPU ST 待运行 |
+| **共卡 Reward Model** | 🧪 | 可选冻结 vLLM RM 客户端、生成后评分回调和Qwen3 Dense 配方已接入；真实 NPU 验收待运行 |
 | **单轮与多轮工具任务** | ✅ | Python 定义环境、工具与奖励，共用 token-first 轨迹；环境观察不参与 loss |
-| **单轮 Python code** | ✅ | 私有 stdio 测试、远程 SandboxFusion、全测二值奖励；dense 与 MoE 四卡两步/评估配方已验证，见 [code 示例](examples/code/README.zh.md) |
+| **单轮 Python code** | ✅ | 私有 stdio 测试、远程 SandboxFusion、全测二值奖励；dense 与 MoE 四卡两步/评估配方已验证，见 code 示例 |
 | **程序化 Agent** | ◐ | Codex / DeepSeek：真实调用上下文、episode GRPO、DP 补齐和失败归因；自定义程序需适配，见 [Agentic RL](docs/agentic_rl.zh.md) |
-| **仓库型 Code Agent** | ◐ | SWE-Smith 隔离工作区、独立评分与逐调用 GRPO；9B 短预算 RL/恢复及长预算推理已验证，长轨迹学习和全量规模未验证，见[使用说明](examples/swe_smith/README.zh.md) |
+| **仓库型 Code Agent** | ◐ | SWE-Smith 隔离工作区、独立评分与逐调用 GRPO；9B 短预算 RL/恢复及长预算推理已验证，长轨迹学习和全量规模未验证，见使用说明 |
 | **采样与部署** | ✅ | Native-vLLM；Qwen3 dense 支持共卡与分离部署，MoE 限共卡；DP/TP/EP 组合见 [vLLM Rollout](docs/vllm_rollout.zh.md) |
 | **权重同步与运行保障** | ✅ | 流式 full-gather、IPC/HCCL、策略发布校验、checkpoint 恢复及 console / W&B 指标；见[架构合同](docs/architecture.zh.md) |
 | **PPO / GAE / Critic** | ✅ | Dense Qwen3 内部 runner 已完成两卡 Actor/Critic 两步更新与发布；外部 harness 分段轨迹、MoE PPO 不支持 |
@@ -353,7 +355,7 @@ python -m pytest -vv -s hyper_parallel/rl/tests/st/test_rl_st.py
 | --- | --- |
 | [运行镜像](docker/README.zh.md) | 镜像下载、校验、固定依赖和宿主要求 |
 | [Agentic RL](docs/agentic_rl.zh.md) | 内部环境、Codex / DeepSeek Harness 的配置、轨迹与接入边界 |
-| [Code Agent](examples/swe_smith/README.zh.md) | 隔离仓库、SWE 判题、模型配方与训练入口 |
+| Code Agent | 隔离仓库、SWE 判题、模型配方与训练入口 |
 | [MoE 模型](https://atomgit.com/mindspore/hyper-parallel/blob/f9f2696341c631327524ea37b6b2ca328076980a/hyper_parallel/rl/docs/moe_models.md) | 模型、TP/EP 配置、组件归属与验证边界 |
 
 ### 架构与演进
@@ -400,12 +402,12 @@ GSM8K, Search and SWE-Smith recipes live in `examples/fully_async/configs/`.
 ## 共卡异步 GRPO
 
 独立入口为 `examples/colocate_async/launch.py`，示例配置为
-[两卡 GSM8K](examples/colocate_async/configs/qwen3_4b_gsm8k.yaml)。
+两卡 GSM8K。
 只复用现有采样、轨迹、模型与发布组件，不改变同步和分离全异步的主循环。
 限定 Qwen3 dense GRPO、internal 单轮或现有 Codex 多轮采样、共卡 vLLM、训练 TP=1、推理 DP=1、CPU offload、
 eager、sleep level 1 和 full-gather IPC。已完成八卡 GSM8K/Search 两步流程验证，学习质量与长稳仍待验收。
 执行顺序、配置和恢复限制见[运行合同](docs/architecture.zh.md#共卡异步-grpo)。
-八卡 [Codex Search 配置](examples/colocate_async/configs/qwen3_4b_search_r1.yaml) 需要原有主机 broker；
+八卡 Codex Search 配置 需要原有主机 broker；
 评估时排空采样并交接网关，随后从冻结 source/buffer 重建 producer。
 
 共卡 GRPO 可通过 `colocate_async.off_policy.mode` 选择 `metrics_only` 或 `decoupled`，

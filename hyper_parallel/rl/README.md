@@ -1,3 +1,5 @@
+> This branch retains only full Qwen3-30B-A3B GSM8K native/unified launch recipes for one node (16 NPUs) and four nodes (64 NPUs). See [the current launch guide](examples/gsm8k/README.md). Other task descriptions below document runtime capabilities; their example applications are no longer shipped.
+
 <!-- markdownlint-disable MD033 -->
 
 <h1 align="center">
@@ -36,7 +38,7 @@ Users define tasks, interactions, tools, and rewards in Python. Basic policy opt
 
 ## 🌟 Why HyperParallel-RL
 
-Optional [OPD/MOPD](examples/distillation/README.md) reuses the synchronous training pipeline with a single teacher, per-sample routing across multiple teachers,
+Optional OPD/MOPD reuses the synchronous training pipeline with a single teacher, per-sample routing across multiple teachers,
 pure distillation, or joint optimization with task RL. The current objective is sampled k1 PG and requires strict tokenizer compatibility.
 
 ### 🪶 Simple to Use
@@ -140,7 +142,7 @@ Append `--train.max_steps=1` to either launch command for a one-step check.
 
 ### Example 2: Agentic Multi-Turn Interaction
 
-**Qwen3-4B + Search-R1, two Ascend devices.** The Codex agent searches per-question HotpotQA article files in an isolated container. Prepare data with [prepare_data.py](examples/search_r1/prepare_data.py), then follow the [Search-R1 procedure](docs/search_r1.md).
+**Qwen3-4B + Search-R1, two Ascend devices.** The Codex agent searches per-question HotpotQA article files in an isolated container. Prepare data with prepare_data.py, then follow the [Search-R1 procedure](docs/search_r1.md).
 
 ```bash
 cd hyper_parallel/rl
@@ -149,9 +151,9 @@ bash examples/search_r1/scripts/run_search_r1.sh 0,1 2 /absolute/path/to/prepare
 
 The script uses the unified ARM64 image and verifies optimizer updates, episode artifacts, and the final checkpoint. Reserve both devices and supply the local model and prepared data paths as described in the procedure.
 
-Other entries: [single-turn code](examples/code/README.md), [program agents](docs/agentic_rl.md), [rollout](docs/vllm_rollout.md).
+Other entries: single-turn code, [program agents](docs/agentic_rl.md), [rollout](docs/vllm_rollout.md).
 
-**Qwen3.5-9B + SWE-Smith Code Agent.** Prepare data and task images following the [usage guide](examples/swe_smith/README.md).
+**Qwen3.5-9B + SWE-Smith Code Agent.** Prepare data and task images following the usage guide.
 First check solving independently with `examples.swe_smith.infer`, then train with `train_rl.py` and a model recipe.
 Local or SSH-remote Docker is supported; the program extension and Trainer are shared with Search-R1.
 See the [development guide](docs/swe_smith.md) for validated scope and remaining limitations.
@@ -237,7 +239,7 @@ def build_environment(context: EpisodeContext) -> GSM8KMultiTurnEnvironment:
 In a complete training YAML, use the `agentic` settings from the [GSM8K multi-turn configuration](examples/gsm8k/README.md#rewards-and-agent-interaction), changing `module_path` to `examples.gsm8k.custom_reward` and `environment` to `custom_gsm8k`. This example replaces only the multi-turn task's terminal scoring, leaving Trainer and policy publication unchanged.
 
 GSM8K rule and model scorers both live in [agent.py](examples/gsm8k/agent.py). Omit the top-level `reward_model` for rule rewards.
-Use the [model reward recipe](examples/gsm8k/configs/qwen3_4b_gsm8k_model_reward.yaml) with
+Use the model reward recipe with
 `reward_model.scorer: examples.gsm8k.agent:score_gsm8k_environment_reward` to invoke RM scoring after generation.
 See the [RM documentation](docs/reward_model.md) for shared-device transitions and configuration requirements.
 
@@ -255,12 +257,12 @@ Currently validated on **single-node Ascend 910B3**; see the [runtime image](doc
 | Capability | Status | Scope |
 | :--- | :---: | :--- |
 | **Synchronous GRPO** | ✅ | Sampling, learning, publication, evaluation, and recovery; extensible advantage/loss implementations, without Ray |
-| **GSPO** | 🧪 | Qwen3 dense [complete recipe](examples/gsm8k/configs/qwen3_4b_gsm8k_gspo.yaml), sequence-normalized Actor, and metrics integrated; NPU ST pending |
-| **Colocated Reward Model** | 🧪 | Optional frozen vLLM RM client, post-generation scoring callback, and [Qwen3 Dense recipe](examples/gsm8k/configs/qwen3_4b_gsm8k_model_reward.yaml) integrated; real NPU acceptance pending |
+| **GSPO** | 🧪 | Qwen3 dense complete recipe, sequence-normalized Actor, and metrics integrated; NPU ST pending |
+| **Colocated Reward Model** | 🧪 | Optional frozen vLLM RM client, post-generation scoring callback, and Qwen3 Dense recipe integrated; real NPU acceptance pending |
 | **Single-turn and multi-turn tool tasks** | ✅ | Python environments, tools, and rewards share token-first trajectories; environment observations are excluded from loss |
-| **Single-turn Python code** | ✅ | Private stdio tests, remote SandboxFusion, and all-test binary rewards; dense and MoE four-device two-step/evaluation recipes validated. See the [code example](examples/code/README.md) |
+| **Single-turn Python code** | ✅ | Private stdio tests, remote SandboxFusion, and all-test binary rewards; dense and MoE four-device two-step/evaluation recipes validated. See the code example |
 | **Programmatic agents** | ◐ | Codex / DeepSeek: actual call contexts, episode GRPO, DP padding, and failure attribution; custom programs require adaptation. See [Agentic RL](docs/agentic_rl.md) |
-| **Repository Code Agent** | ◐ | SWE-Smith isolated workspaces, independent grading, and per-call GRPO; 9B short-budget RL/recovery and long-budget inference validated. Long-trajectory learning and full scale remain unverified. See [usage](examples/swe_smith/README.md) |
+| **Repository Code Agent** | ◐ | SWE-Smith isolated workspaces, independent grading, and per-call GRPO; 9B short-budget RL/recovery and long-budget inference validated. Long-trajectory learning and full scale remain unverified. See usage |
 | **Sampling and deployment** | ✅ | Native-vLLM; Qwen3 dense supports colocated and disjoint deployment, MoE is colocated only. See [vLLM Rollout](docs/vllm_rollout.md) for DP/TP/EP combinations |
 | **Weight synchronization and runtime support** | ✅ | Streaming full-gather, IPC/HCCL, policy-publication checks, checkpoint recovery, and console / W&B metrics; see the [architecture contract](docs/architecture.md) |
 | **PPO / GAE / Critic** | ✅ | Dense Qwen3 internal runner validated for two-device Actor/Critic two-step updates and publication; segmented external-harness trajectories and MoE PPO unsupported |
@@ -356,7 +358,7 @@ See [feature and validation documentation](docs/moe_code_agent.md) for configura
 | --- | --- |
 | [Runtime Image](docker/README.md) | Image download, verification, pinned dependencies, and host requirements |
 | [Agentic RL](docs/agentic_rl.md) | Internal environments, Codex / DeepSeek harness configuration, trajectories, and integration boundaries |
-| [Code Agent](examples/swe_smith/README.md) | Isolated repositories, SWE grading, model recipes, and training entry points |
+| Code Agent | Isolated repositories, SWE grading, model recipes, and training entry points |
 | [MoE Models](https://atomgit.com/mindspore/hyper-parallel/blob/f9f2696341c631327524ea37b6b2ca328076980a/hyper_parallel/rl/docs/moe_models.md) | Models, TP/EP configuration, component ownership, and validation boundaries |
 
 ### Architecture and Evolution
@@ -403,12 +405,12 @@ GSM8K, Search and SWE-Smith recipes live in `examples/fully_async/configs/`.
 ## Colocated Asynchronous GRPO
 
 The independent entry point is `examples/colocate_async/launch.py`, with a
-[two-device GSM8K example](examples/colocate_async/configs/qwen3_4b_gsm8k.yaml).
+two-device GSM8K example.
 It reuses existing sampling, trajectory, model, and publication components without changing the synchronous or disjoint fully asynchronous loops.
 Scope is Qwen3 dense GRPO, internal single-turn or existing Codex multi-turn sampling, colocated vLLM, training TP=1, inference DP=1, CPU offload,
 eager execution, sleep level 1, and full-gather IPC. Eight-device GSM8K/Search two-step flows have passed; learning quality and long-run stability remain unvalidated.
 See the [runtime contract](docs/architecture.md#colocated-asynchronous-grpo) for execution order, configuration, and recovery restrictions.
-The eight-device [Codex Search configuration](examples/colocate_async/configs/qwen3_4b_search_r1.yaml) requires the existing host broker.
+The eight-device Codex Search configuration requires the existing host broker.
 Evaluation drains sampling and hands over the gateway, then rebuilds the producer from the frozen source/buffer.
 
 Colocated GRPO can select `metrics_only` or `decoupled` with `colocate_async.off_policy.mode`,

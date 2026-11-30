@@ -106,8 +106,8 @@ measurement. Run the two-step checks before the full experiments.
 ## Prepare each node
 
 Use the same checkout, model and runtime on all four nodes. Follow the
-[PR 30B recipe](README.md#launch-on-sixteen-devices) and
-[consistency runtime instructions](../consistency/README.md): the prepared
+[16-NPU recipe](README.md#one-node-50-steps) and
+[runtime instructions](../../docker/README.md): the prepared
 environment needs vLLM/vLLM-Ascend **0.30** and the patched V4 numerical
 consistency operators. The generic 0.23 image described in the Docker guide
 does not establish compatibility with this 30B recipe.
@@ -261,5 +261,5 @@ the plotting report retains each run's recorded scope.
 To regenerate a comparison without training:
 
 ```bash
-python hyper_parallel/rl/examples/consistency/scripts/plot_comparison.py --consistency /mnt/share/zjy1/rl-cluster-runs/qwen3-unified-50step --native /mnt/share/zjy1/rl-cluster-runs/qwen3-native-50step --output /mnt/share/zjy1/rl-cluster-runs/qwen3-native-50step/node0/run/comparison-plots
+python hyper_parallel/rl/examples/gsm8k/scripts/plot_comparison.py --consistency /mnt/share/zjy1/rl-cluster-runs/qwen3-unified-50step --native /mnt/share/zjy1/rl-cluster-runs/qwen3-native-50step --output /mnt/share/zjy1/rl-cluster-runs/qwen3-native-50step/node0/run/comparison-plots
 ```

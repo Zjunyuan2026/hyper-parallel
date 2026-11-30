@@ -55,7 +55,7 @@ from tests.ut.auto_models.distributed.conftest import FakeDeviceMesh
 
 def declared_setup() -> DistributedSetup:
     """Exercise the shipped RL YAML through the actual HP normalization path."""
-    recipe = Path(rl.__file__).resolve().parents[1] / "examples/gsm8k/configs/qwen3_4b_gsm8k_native_50step.yaml"
+    recipe = Path(rl.__file__).resolve().parents[1] / "tests/fixtures/recipes/gsm8k/configs/qwen3_4b_gsm8k_native_50step.yaml"
     raw = yaml.safe_load(recipe.read_text())["train"]["plan_overrides"]
     rules = resolve_component(raw, annotation=list[PlanOverride], path="train.plan_overrides")
     setup = DistributedSetup()

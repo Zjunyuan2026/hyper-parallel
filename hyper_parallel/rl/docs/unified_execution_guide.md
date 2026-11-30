@@ -2,7 +2,7 @@
 
 同一份 Qwen3 权重在两个进程中执行：Actor 使用 HP 模型进行评分、反向传播和更新；vLLM worker 独立构建 HP 模型，使用原生调度、分页 KV 和图回放生成 token。两端通过逻辑权重、全局 token 位置和相同的前向规约顺序对齐。
 
-建议沿一份实际配方阅读。[四层 MoE 的 CP/PCP 配方](../examples/consistency/configs/qwen3_moe_4l_cp_rl.yaml)在训练侧配置 TP2、SP、CP2、EP2，在推理侧配置 DP1、TP2、PCP2、EP4，关闭推理 SP。四张卡在两端承担不同的 token 和专家分片；下文以这份配方解释 Attention、MoE 和权重发布如何衔接。适配其他模型时的技术选型和放行方法见[训推一致实现指导大纲](unified_execution_design.md)。
+建议沿一份实际配方阅读。四层 MoE 的 CP/PCP 配方在训练侧配置 TP2、SP、CP2、EP2，在推理侧配置 DP1、TP2、PCP2、EP4，关闭推理 SP。四张卡在两端承担不同的 token 和专家分片；下文以这份配方解释 Attention、MoE 和权重发布如何衔接。适配其他模型时的技术选型和放行方法见[训推一致实现指导大纲](unified_execution_design.md)。
 
 按一次前向的数据流，可以从[模型构建](#模型构建与职责归属)读到[行投影](#pik-固定全局规约树)、[训练 Attention](#训练-attention-与-cp)、[推理分页 Attention](#推理-attention-与-pcp)和[MoE](#moe-与专家并行)。需要排查“第一次生成正确，更新后开始偏离”时，可直接查看[权重发布](#权重加载与在线发布)和[验收口径](#支持范围与验收)。
 
@@ -18,9 +18,9 @@
 
 ## 从配置到一次训练更新
 
-入口是 [run_consistency.py](../examples/consistency/scripts/run_consistency.py)，
+入口是 run_consistency.py，
 它调用正常的 `build_trainer()` 与 RL 循环，只在 optimizer 更新前增加一致性检查。
-[示例配方与运行矩阵](../examples/consistency/README.md#配置与验证矩阵) 决定两端的拓扑和组件。
+示例配方与运行矩阵 决定两端的拓扑和组件。
 
 ```mermaid
 flowchart TD
@@ -50,7 +50,7 @@ flowchart TD
 `train.accelerator.cp` 与 `rollout.vllm.context_parallel_size` 独立，后者表示推理 PCP。
 推理的 PCP 独立配置，由 vLLM 调度。
 
-在同步训练的一步中，`SyncTrainer._train_step()` 先取得 rollout，再调用 `targets.prepare()` 生成训练目标，之后才依次执行 `actor.update(experience)` 和 `publication.publish(next_step)`。两步示例把检查挂在 `targets.prepare` 返回处。如果在发布之后才拿同一批 response 重算，所用权重已经改变，即使两端实现完全相同，也不应期待相同概率。[同步训练循环](../rl/trainer/sync.py) · [示例的检查位置](../examples/consistency/scripts/run_consistency.py)
+在同步训练的一步中，`SyncTrainer._train_step()` 先取得 rollout，再调用 `targets.prepare()` 生成训练目标，之后才依次执行 `actor.update(experience)` 和 `publication.publish(next_step)`。两步示例把检查挂在 `targets.prepare` 返回处。如果在发布之后才拿同一批 response 重算，所用权重已经改变，即使两端实现完全相同，也不应期待相同概率。[同步训练循环](../rl/trainer/sync.py) · 示例的检查位置
 
 ## 模型构建与职责归属
 
@@ -66,7 +66,7 @@ flowchart TD
 HP 负责 meta 模型构建、模块替换、并行方法和布局绑定、TP/EP 切分、FSDP、参数物化与加载。
 RL 提供显式配方，不维护第二套 decoder forward 或分片算法。
 
-Qwen3-MoE 使用 HP 的 RMSNorm、GQA 和 GroupedExperts。GQA 工厂先完成模型特定的 QKV 权重转换，再根据 CP 拓扑构造 HP 的本地或 CP GQA，并将其 `o_proj` 换成 `PikLinear`。Dense Qwen3 的 MLP `down_proj` 使用同一个 Linear 工厂。工厂保留原 Parameter，在构造时从当前角色的 TP mesh 准备 PIK；随后 HP 切分权重。两个投影都直接调用 `PikLinear.forward`。[GQA 构造](../rl/unified_execution/modules/grouped_query_attention.py) · [PIK 行投影](../rl/unified_execution/modules/row_parallel_linear.py) · [Dense 配方](../examples/consistency/configs/qwen3_4b_rl.yaml)
+Qwen3-MoE 使用 HP 的 RMSNorm、GQA 和 GroupedExperts。GQA 工厂先完成模型特定的 QKV 权重转换，再根据 CP 拓扑构造 HP 的本地或 CP GQA，并将其 `o_proj` 换成 `PikLinear`。Dense Qwen3 的 MLP `down_proj` 使用同一个 Linear 工厂。工厂保留原 Parameter，在构造时从当前角色的 TP mesh 准备 PIK；随后 HP 切分权重。两个投影都直接调用 `PikLinear.forward`。[GQA 构造](../rl/unified_execution/modules/grouped_query_attention.py) · [PIK 行投影](../rl/unified_execution/modules/row_parallel_linear.py) · Dense 配方
 
 GQA 工厂将本层的并行声明交给 Qwen3 planner。它沿用 HP 的头切分和输入布局，将输出声明为 PIK 已生成的目标布局，避免再规约一次。CP mesh 由 HP 的原生绑定流程交给 CP GQA。训练端另外安装 V4 核心计算接口，专家合并沿用 HP GroupedExperts 的原生实现。[planner 接入](../rl/workers/adapters/qwen3.py) · [训练 GQA](../rl/unified_execution/training/grouped_query_attention.py) · [专家合并](../../components/modules/moe/grouped_experts/grouped_experts.py)
 
@@ -338,7 +338,7 @@ TP1 的 PIK 在构造时使用本地上下文。完整模型验收还需核对�
 
 | 检查 | 入口与判定 |
 | --- | --- |
-| 正常 RL 训推前向 | [两步示例](../examples/consistency/README.md)：每步有效 token 非空、有限，采样 log-prob 最大/平均差值为 0 |
+| 正常 RL 训推前向 | 两步示例：每步有效 token 非空、有限，采样 log-prob 最大/平均差值为 0 |
 | CP 算子和模型 | [test_context_parallel.py](../tests/st/test_context_parallel.py)：有效 logits/概率前向逐位对照，完整参数梯度与 CP1 参考比较 |
 | PCP 通信、缓存和发布 | [CP/PCP 系统测试](../tests/st/test_context_parallel.py)：核对专家域、分页 Attention eager/图回放、两个版本的 rollout |
 | PIK、MoE 与推理图 | [算子系统测试](../tests/st/test_unified_execution.py)：TP 投影、专家 dispatch/逆排列、空源行、更新权重后的输出和图回放 |
@@ -350,6 +350,6 @@ TP1 的 PIK 在构造时使用本地上下文。完整模型验收还需核对�
 示例的 Ascend ARM64 镜像包含 CANN 9.2.1、PyTorch 2.10.0、
 torch-npu 2.10.0.post7、vLLM/vLLM-Ascend 0.30.0 和 Transformers 5.14.1。
 运行时另加载带 canonical rowsum 补丁的 `flash_attn_npu-0.5.0+hpbi1` wheel。
-安装、镜像身份和 wheel 校验见 [示例环境准备](../examples/consistency/README.md#本地复现)，
+安装、镜像身份和 wheel 校验见 示例环境准备，
 构建方式见 [Docker 文档](../docker/README.md#构建-v4-补丁-wheel)。
 这组依赖是当前已验证环境，不代表其他版本或设备只凭导入成功就达到数值一致性。

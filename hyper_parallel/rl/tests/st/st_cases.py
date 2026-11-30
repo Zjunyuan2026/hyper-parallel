@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-EXAMPLES = Path(find_spec("hyper_parallel").origin).parent / "rl" / "examples"
+EXAMPLES = Path(find_spec("hyper_parallel").origin).parent / "rl" / "tests/fixtures/recipes"
 
 
 @dataclass(frozen=True)

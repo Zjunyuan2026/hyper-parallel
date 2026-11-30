@@ -2,7 +2,7 @@
 
 **English** | [简体中文](search_r1.zh.md)
 
-See [prepare_data.py](../examples/search_r1/prepare_data.py), [training config](../examples/search_r1/configs/qwen3_4b_search_r1.yaml), and [run_search_r1.sh](../examples/search_r1/scripts/run_search_r1.sh).
+See prepare_data.py, training config, and run_search_r1.sh.
 
 Run `launcher.py` on the host to start the trusted training container and a sibling, unprivileged Codex container.
 Docker-in-Docker is not used. CLI instruction files use the candidate container's `/codex-home` path and must not reference the training container's `/results` path.

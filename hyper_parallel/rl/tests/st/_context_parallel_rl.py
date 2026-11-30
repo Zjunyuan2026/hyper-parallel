@@ -26,7 +26,7 @@ import torch.distributed as dist
 
 from rl.config.loader import load_config
 from rl.trainer.build import build_trainer
-from examples.consistency.scripts import run_consistency
+import consistency_acceptance as run_consistency
 
 
 def _samples(model):

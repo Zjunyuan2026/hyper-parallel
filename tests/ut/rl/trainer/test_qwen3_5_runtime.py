@@ -52,7 +52,7 @@ class TestQwen35Runtime(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name)
-        recipe = Path(rl.__file__).resolve().parent.parent / "examples/swe_smith/configs/qwen3_8_27b.yaml"
+        recipe = Path(rl.__file__).resolve().parent.parent / "tests/fixtures/recipes/swe_smith/configs/qwen3_8_27b.yaml"
         self.config = yaml.safe_load(recipe.read_text(encoding="utf-8"))
         self.config["model"].update(name="qwen3_5", registry_name="qwen3_8_27b",
                                     weights_path=str(self.path), tokenizer_path=str(self.path))
@@ -112,7 +112,7 @@ class TestQwen35Runtime(unittest.TestCase):
 
     def test_repository_parser_follows_registered_hybrid_family(self) -> None:
         """Reject a JSON parser for the hybrid model's XML calls before launching vLLM."""
-        recipe = Path(rl.__file__).resolve().parent.parent / "examples/swe_smith/configs/qwen3_8_27b.yaml"
+        recipe = Path(rl.__file__).resolve().parent.parent / "tests/fixtures/recipes/swe_smith/configs/qwen3_8_27b.yaml"
         config = yaml.safe_load(recipe.read_text(encoding="utf-8"))
         config["model"].update(weights_path=str(self.path), tokenizer_path=str(self.path))
         registration = build_model_registration(config)

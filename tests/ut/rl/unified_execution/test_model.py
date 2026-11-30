@@ -59,7 +59,7 @@ from tests.ut.auto_models.distributed.conftest import FakeDeviceMesh, FakeSubMes
 
 def consistency_recipe(name: str) -> dict:
     """Read the distributed example that ships with the installed RL package."""
-    recipe = Path(rl.__file__).resolve().parent.parent / "examples/consistency/configs" / name
+    recipe = Path(rl.__file__).resolve().parent.parent / "tests/fixtures/recipes/consistency/configs" / name
     return yaml.safe_load(recipe.read_text(encoding="utf-8"))
 
 

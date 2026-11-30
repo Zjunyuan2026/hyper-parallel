@@ -14,9 +14,9 @@ See the [Docker runtime guide](../docker/README.md) for the environment and each
 | --- | --- | --- |
 | Qwen3-30B-A3B | GRPO, colocated native vLLM, training TP1/TP2 with EP/EDP; EPLB disabled; the removed consistency field must be omitted | [MoE rollout](vllm_rollout.md#qwen3-30b-a3b) |
 | MoE R3 | Qwen3-MoE Actor router replay; internal single-turn/continuous multi-turn and Codex per-call trajectories | [R3 configuration](#enable-r3), [GSM8K example](../examples/gsm8k/README.md) |
-| Single-turn Python code | Private stdin/stdout tests, single TP-owner grading, independent SandboxFusion service | [Code example](../examples/code/README.md) |
+| Single-turn Python code | Private stdin/stdout tests, single TP-owner grading, independent SandboxFusion service | Code example |
 | External agents | Actual prompt/action retained per call, episode GRPO, zero-loss DP padding | [Agent contract](agentic_rl.md), [Search-R1](search_r1.md) |
-| Repository Code Agent | Isolated candidate workspaces, frozen artifacts, independent graders; local/remote execution | [SWE-Smith example](../examples/swe_smith/README.md) |
+| Repository Code Agent | Isolated candidate workspaces, frozen artifacts, independent graders; local/remote execution | SWE-Smith example |
 
 MoE does not support PPO, disjoint rollout, or Hyper-vLLM. R3 is not yet adapted to the DeepSeek runner
 and cannot be combined with enabled distillation/OPD. Model-format errors and confirmed task budget exhaustion may count as task failures;
@@ -47,7 +47,7 @@ rollout:
     sleep_level: 1
 ```
 
-Start with the [four-device Qwen3-30B-A3B Codex configuration](../examples/gsm8k/configs/qwen3_30b_a3b_codex_multi_turn.yaml).
+Start with the four-device Qwen3-30B-A3B Codex configuration.
 In a training container with the current checkout installed and required weights/data mounted, run:
 
 ```bash
@@ -177,7 +177,7 @@ Configuration must match device count, and the results directory must be empty. 
 The R3 observer additionally verifies actual gate expert IDs, current weights, checkpoint recomputation, and router gradients.
 Agent cases require real multiple calls and unequal-row padding; untriggered scenarios cannot be reported as passes.
 
-Independent real SandboxFusion service tests require neither models nor NPUs; see the [code example](../examples/code/README.md) for entry points and resources.
+Independent real SandboxFusion service tests require neither models nor NPUs; see the code example for entry points and resources.
 Skipping for missing resources is not a pass. With `RL_ST_REQUIRED=1`, missing configuration fails.
 Write all results to independent output directories excluded from version control.
 

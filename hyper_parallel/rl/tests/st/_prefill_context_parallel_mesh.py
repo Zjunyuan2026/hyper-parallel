@@ -114,7 +114,7 @@ def check_case(dp_size: int, pcp_size: int, tp_size: int, ep_size: int) -> dict:
     )
     payload = {"parallelism": {"tp": tp_size, "cp": pcp_size, "pp": 1},
                "expert_parallelism": {"inference": ep_size}}
-    recipe = Path(__file__).resolve().parents[2] / "examples/consistency/configs/qwen3_moe_4l_cp_rl.yaml"
+    recipe = Path(__file__).resolve().parents[2] / "tests/fixtures/recipes/consistency/configs/qwen3_moe_4l_cp_rl.yaml"
     payload["plan_overrides"] = yaml.safe_load(recipe.read_text(encoding="utf-8"))["train"]["plan_overrides"]
     with patch.dict("sys.modules", {"vllm.distributed": native}):
         context = build_parallel_context(config, payload)

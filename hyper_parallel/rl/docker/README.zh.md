@@ -107,7 +107,7 @@ docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} {{json .RepoDig
 若显式更换镜像，须同步实际 Image ID 并重新验证隔离和执行合同。
 完整系统包清单保存在镜像 `/opt/sandboxfusion/system-packages.lock`。
 
-启动方式、cgroup 与隔离要求见 [code 示例](../examples/code/README.zh.md#sandboxfusion-部署)。
+启动方式、cgroup 与隔离要求见 code 示例。
 真实 ST 覆盖正确/错误答案、异常、超时、输出限制、候选权限/依赖/网络及跨请求文件隔离；
 普通 CPU UT 不启动服务。更换沙箱镜像无需重新执行 NPU 训练即可验证此执行合同。
 
@@ -130,7 +130,7 @@ GSM8K 八卡启动器会在容器内配置 native vLLM-Ascend 0.23 运行环境�
 
 ARM64 controller 使用上文的统一镜像，身份及版本以 [下载与校验](#下载与校验)为准。
 仓库源码、模型和数据由运行时挂载提供，并按当前 checkout 安装 editable 主包及 RL 插件。
-远端 amd64 任务机的 CLI/仓库镜像仍按 [SWE-Smith 说明](../examples/swe_smith/README.zh.md#镜像准备与身份) 单独准备。
+远端 amd64 任务机的 CLI/仓库镜像仍按 SWE-Smith 说明 单独准备。
 SWE-Smith 候选和 grader 仍使用按仓库任务准备的专用镜像，不用统一训练镜像替代其项目依赖。
 
 9B、27B 的 controller 基于官方 `quay.io/ascend/vllm-ascend:v0.23.0.post1`，
@@ -140,7 +140,7 @@ Transformers 5.5.4、vLLM 0.23.0、vLLM-Ascend 0.23.0.post1、Codex CLI 0.152.1�
 SWE-Smith 不依赖 SWE-bench evaluator。当前推理使用 native-vLLM，部署要求见
 [推理运行说明](../docs/vllm_rollout.zh.md)。
 
-[SWE-Smith Dockerfile](../examples/swe_smith/Dockerfile) 为选中仓库的固定任务镜像加入 CLI 和独立 Python stdlib。
+SWE-Smith Dockerfile 为选中仓库的固定任务镜像加入 CLI 和独立 Python stdlib。
 任务镜像与 CLI 必须匹配宿主架构；`prepare_images.py` 默认不拉取缺失镜像。可信 controller 持有 Docker 客户端及 socket，候选与 grader
 无网络、无 NPU、无 socket，使用同一固定镜像。宿主 Docker 客户端可能还需 `libltdl.so.7`。
 
@@ -157,4 +157,4 @@ SWE-Smith 不依赖 SWE-bench evaluator。当前推理使用 native-vLLM，部�
 候选和 grader 的 `pids_limit` 使用 1024，为 CLI 与 pytest 线程留出空间。
 纯 CPU controller 不分配 NPU，设置 `TORCH_DEVICE_BACKEND_AUTOLOAD=0`。
 SWE 准备、训练/恢复命令、图配置和验收边界统一见
-[Code Agent 示例](../examples/swe_smith/README.zh.md)。
+Code Agent 示例。

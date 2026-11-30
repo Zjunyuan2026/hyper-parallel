@@ -61,7 +61,7 @@ other ranks replay identical observations, rewards, and termination states, prev
 
 After exact whitespace-tokenized comparison across all tests, assign binary reward. HTTP, protocol, and sandbox failures propagate rather than become zero scores for candidate code.
 `finish_reason=length` travels with the action and records truncation. See the
-[single-turn code example](../examples/code/README.md) for data review, pinned-image deployment, and launch commands.
+single-turn code example for data review, pinned-image deployment, and launch commands.
 
 ### Codex and DeepSeek: External Harness Interaction
 
@@ -183,9 +183,9 @@ Repository tasks need no textual summary. Completed-call budget exhaustion may a
 Repository tasks are scored from frozen artifacts; ordinary text tasks without final answers within budget receive zero reward.
 Infrastructure failures and incomplete trajectories must not become zero rewards.
 
-See the [repository example](../examples/swe_smith/README.md) for SWE-Smith subset/full-data preparation, Qwen3.5/3.8 recipes,
+See the repository example for SWE-Smith subset/full-data preparation, Qwen3.5/3.8 recipes,
 and commands. CPU contracts and pending image/NPU acceptance are described in
-[validation scope](../examples/swe_smith/README.md#graph-execution-and-validation-scope).
+validation scope.
 
 ## How Hyper-RL Consumes Agentic Results
 
@@ -286,7 +286,7 @@ agentic:
 
 The [GSM8K environment](../examples/gsm8k/agent.py) provides single-turn QA and multi-turn calculator tasks.
 Both enter Trainer through the same `ENVIRONMENTS` registry. The YAML above is an `agentic` fragment;
-For complete training configuration, see the [base GRPO recipe](../examples/gsm8k/configs/qwen3_4b_gsm8k_native_50step.yaml) and
+For complete training configuration, see the base GRPO recipe and
 [multi-turn configuration](../examples/gsm8k/README.md#rewards-and-agent-interaction); the training entry point is [train_rl.py](../train_rl.py).
 
 ### GSM8K Numeric Rewards
@@ -312,9 +312,9 @@ In addition to runner-specific subconfiguration, Codex and DeepSeek must satisfy
 
 The following files define complete configurations:
 
-- [Codex multi-turn configuration](../examples/gsm8k/configs/qwen3_4b_gsm8k_codex_50step.yaml)
+- Codex multi-turn configuration
 - [Four-Device Qwen3-30B-A3B Codex and R3](../examples/gsm8k/README.md)
-- [DeepSeek Multi-Turn](../examples/gsm8k/configs/deepseek_multi_turn.yaml)
+- DeepSeek Multi-Turn
 
 ## Code Navigation
 
@@ -340,7 +340,7 @@ The following files define complete configurations:
 - External runners reuse the sole shared vLLM endpoint, without a second rollout router or rank-local server.
 - External harness semantic loops may differ but must return standard, token-aligned `Trajectory` objects with consistent policy identity.
 - Run Agentic UT from the repository root using `pytest -q tests/ut/rl/agentic/agentic_ut.py`.
-  See [Code Agent validation scope](../examples/swe_smith/README.md#graph-execution-and-validation-scope) for full CPU regression and contract groupings.
+  See Code Agent validation scope for full CPU regression and contract groupings.
 
 ## Validation Entry Points
 

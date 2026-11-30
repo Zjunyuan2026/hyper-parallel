@@ -54,7 +54,7 @@ class ReportingTests(unittest.TestCase):
             self.assertEqual(tracker.log.call_count, 3)
 
     def test_four_comparison_figures_keep_recorded_logp_and_time_scope(self):
-        plotting = EXAMPLES / "consistency/scripts"
+        plotting = EXAMPLES / "gsm8k/scripts"
         with patch.object(sys, "path", [str(plotting), *sys.path]):
             module = load_script("comparison64", plotting / "plot_comparison.py")
         with tempfile.TemporaryDirectory() as temporary:

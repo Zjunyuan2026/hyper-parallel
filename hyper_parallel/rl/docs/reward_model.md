@@ -19,7 +19,7 @@ lifecycle and batch handoff.
 
 ## Configuration
 
-Start from the [Qwen3-4B GSM8K recipe](../examples/gsm8k/configs/qwen3_4b_gsm8k_model_reward.yaml).
+Start from the Qwen3-4B GSM8K recipe.
 Its relevant fields are:
 
 ```yaml

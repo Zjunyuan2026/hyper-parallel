@@ -98,23 +98,6 @@ def test_feature_training(feature: str, tmp_path: Path, monkeypatch: pytest.Monk
     assert result["status"] == "passed" and result["steps"] >= 2
 
 
-@arg_mark(plat_marks=["cpu_linux"], level_mark="level0", card_mark="onecard", essential_mark="essential")
-def test_code_sandbox() -> None:
-    """Feature: real remote Python judging.
-
-    Description: score known programs through the configured SandboxFusion service.
-    Expectation: correct, wrong, runtime, timeout and output-limit results stay distinct.
-    """
-    required = ("RL_ST_SANDBOX_ENDPOINT", "RL_ST_SANDBOX_RUNTIME_VERSION")
-    missing = [name for name in required if not os.environ.get(name)]
-    if missing:
-        if os.environ.get("RL_ST_REQUIRED") == "1":
-            pytest.fail(f"Required sandbox test needs {missing}")
-        pytest.skip(f"Configure the real sandbox first: {missing}")
-    subprocess.run([sys.executable, "-m", "pytest", "-q", str(HERE / "_code_sandbox.py") + "::test_contract"],
-                   check=True)
-
-
 @arg_mark(plat_marks=["platform_ascend910b"], level_mark="level0", card_mark="allcards",
           essential_mark="essential")
 def test_training_phase_offload(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

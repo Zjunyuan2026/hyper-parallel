@@ -32,7 +32,7 @@ Read the affected product contract rather than every RL document.
 - Supported model/algorithm/topology combinations are checked by `rl/config/validate.py` and `rl/workers/engine/model.py`.
   Consult [support boundaries](../../hyper_parallel/rl/README.md#支持范围),
   [MoE contracts](../../hyper_parallel/rl/docs/moe_code_agent.md#功能与支持边界), and
-  [Qwen3.5-family recipes](../../hyper_parallel/rl/examples/swe_smith/README.md#模型配方).
+  Qwen3.5-family recipes.
   Main-project capability, successful config parsing and real-device acceptance are different evidence.
 - Task prompts, workspace contents and scoring stay in `examples/`. Shared Agent code handles contracts and execution,
   not task-name-specific reward branches. DeepSeek Harness is a program integration, not a supported model claim.
@@ -55,12 +55,12 @@ Read the affected product contract rather than every RL document.
   behavior described in the [Agent contract](../../hyper_parallel/rl/docs/agentic_rl.md).
 - Private code tests and dataset labels remain outside agent-visible workspaces. Only the TP request owner executes
   internal environments. Repository tasks retain authenticated session relays, isolated candidate/grader workspaces
-  and independent frozen-artifact grading. See [code](../../hyper_parallel/rl/examples/code/README.md) and
-  [repository tasks](../../hyper_parallel/rl/examples/swe_smith/README.md).
+  and independent frozen-artifact grading. See code and
+  repository tasks.
 - Optional Reward Model scoring keeps task scorers in examples; `rl/reward_model/` owns the frozen service.
   Rollout sleeps before RM wake; RM sleeps before training/publication. See the
   [RM contract](../../hyper_parallel/rl/docs/reward_model.md). Distillation has its own
-  [teacher contract](../../hyper_parallel/rl/examples/distillation/README.md).
+  teacher contract.
 
 ## Editing and validation
 

@@ -19,7 +19,7 @@ Paths below are relative to `hyper_parallel/rl/` unless prefixed with `hyper_par
 | Phase offload | `rl/workers/engine/offload.py` | [Residency contract](../../../hyper_parallel/rl/docs/architecture.md#master-模型接入); shared HSDP owns storage bookkeeping |
 | MoE router replay | `rl/workers/adapters/router_replay.py`, `rl/workers/adapters/router_adapter.py`, `rl/rollout/router_capture.py` | [R3 contract](../../../hyper_parallel/rl/docs/vllm_rollout.md#moe-r3-路由重放) |
 | Reward Model service | `rl/reward_model/`; task scorers in `examples/` | [RM contract](../../../hyper_parallel/rl/docs/reward_model.md) |
-| Teacher distillation | `rl/distillation/`, `rl/algorithm/distillation.py` | [OPD/MOPD](../../../hyper_parallel/rl/examples/distillation/README.md) |
+| Teacher distillation | `rl/distillation/`, `rl/algorithm/distillation.py` | OPD/MOPD |
 | Qwen3 construction | `hyper_parallel/models/qwen3/adapter/`, `rl/workers/adapters/qwen3.py` | [Model boundary](../../../hyper_parallel/rl/docs/architecture.md#master-模型接入); main-project callers use the shared AutoModel |
 | vLLM and topology | `rl/rollout/vllm.py`, `rl/rollout/topology.py`, `rl/rollout/manager.py`, `rl/rollout/vllm_plugin.py` | [Rollout contract](../../../hyper_parallel/rl/docs/vllm_rollout.md) |
 | Shared Qwen3 execution | `rl/unified_execution/`, explicit `train.plan_overrides`; `consistency.attention_backend` selects `native` or `flash_attention_npu_v4` | [Unified execution](../../../hyper_parallel/rl/rl/unified_execution/README.md); public HP builder and TP/SP; native uses eager attention; Level 3 is separately opt-in; Dense Qwen3 and Qwen3-MoE ordinary attention-row PIK are opt-in through a shared row-linear module replacement; expert-internal PIK is not integrated |
@@ -36,12 +36,12 @@ Paths below are relative to `hyper_parallel/rl/` unless prefixed with `hyper_par
 | Tool evidence | `rl/tool_protocol/protocol.py`, `rl/tool_protocol/xml.py`, `rl/tool_protocol/diagnostics.py` | [Failure attribution](../../../hyper_parallel/rl/docs/agentic_rl.md#工具失败归因与收尾) |
 | GSM8K | `examples/gsm8k/agent.py`, `examples/gsm8k/configs/`, `examples/gsm8k/scripts/` | [Recipes and result scope](../../../hyper_parallel/rl/examples/gsm8k/README.md); strict rule reward, eight-card guard |
 | Search-R1 | `examples/search_r1/agent.py`, `examples/search_r1/container_runtime.py`, `examples/search_r1/workspace.py`, `examples/search_r1/reward.py` | [HotpotQA file search](../../../hyper_parallel/rl/docs/search_r1.md); task-specific host handoff and citation checks |
-| Single-turn code | `examples/code/` | [Private tests and SandboxFusion](../../../hyper_parallel/rl/examples/code/README.md) |
-| Repository Code Agent | `examples/swe_smith/` | [Recipes, images and launch](../../../hyper_parallel/rl/examples/swe_smith/README.md), [implementation and acceptance](../../../hyper_parallel/rl/docs/swe_smith.md) |
+| Single-turn code | `examples/code/` | Private tests and SandboxFusion |
+| Repository Code Agent | `examples/swe_smith/` | Recipes, images and launch, [implementation and acceptance](../../../hyper_parallel/rl/docs/swe_smith.md) |
 | Weight publication and transport | `rl/weight_sync/` | [full_gather and IPC/HCCL](../../../hyper_parallel/rl/docs/vllm_rollout.md) |
 | Persistence and evaluation | `rl/trainer/checkpoint.py`, `rl/trainer/evaluation.py` | [Checkpoint and resume](../../../hyper_parallel/rl/docs/architecture.md#checkpoint-与恢复) |
 | Metrics, failures and cleanup | `rl/utils/monitoring/`, `rl/utils/failure_reporting.py`, `rl/utils/process_cleanup.py` | [Runtime architecture](../../../hyper_parallel/rl/docs/architecture.md) |
-| CPU thread budgets | `rl/utils/cpu_threads.py`, `rl/rollout/vllm.py` | [Consistency launcher](../../../hyper_parallel/rl/examples/consistency/README.md#3-运行两步-rl-实验); pre-torchrun container resource detection and optional inference thread isolation |
+| CPU thread budgets | `rl/utils/cpu_threads.py`, `rl/rollout/vllm.py` | Consistency launcher; pre-torchrun container resource detection and optional inference thread isolation |
 | Runtime installation and patches | `docker/`, `pyproject.toml`; package manifests in root `setup.py` and `MANIFEST.in` | [Runtime image](../../../hyper_parallel/rl/docker/README.md) |
 | Tests | `tests/ut/rl/`, `hyper_parallel/rl/tests/st/` | [ST procedure](../../../hyper_parallel/rl/README.md#系统测试); CPU contracts and NPU acceptance are separate |
 

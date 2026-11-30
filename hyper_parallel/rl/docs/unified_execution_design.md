@@ -2,7 +2,7 @@
 
 适用于 **HyperParallel（HP）已经可以正确训练、需要接入 vLLM rollout** 的模型。交付时应能回答三个问题：哪组执行路径对同一 token 给出逐位相同的概率，哪些训练适配经过非零梯度验证，完整模型在目标机器上能承受怎样的请求负载。支持范围按模型版本、精度、设备、软件版本和拓扑组合记录。
 
-本文用于决定新模型怎样接入、何时可以上线。Qwen3 的现有能力、实现细节和复现命令分别见[Qwen3 统一执行实现](unified_execution_guide.md)和[一致性示例](../examples/consistency/README.md)。
+本文用于决定新模型怎样接入、何时可以上线。Qwen3 的现有能力、实现细节和复现命令分别见[Qwen3 统一执行实现](unified_execution_guide.md)和一致性示例。
 
 ## 已验证组件的复用
 
@@ -124,7 +124,7 @@ MoE 的固定路由样本应包括真实 router 输出的非均匀 FP32 权重�
 - **LongCat-2.5** 通过重新分片使部分投影执行完整 K 维 GEMM，并使训练/prefill 对齐指定 DCP 配置的 KV 分块。这为跨并行提供了固定规约树之外的候选。[LongCat 技术说明](https://longcat.ai/blog/longcat-2.5)
 - **XoRL** 的 MoE 与 GDN 案例展示了显式控制贡献顺序以及检查递归状态的方法，适合用来设计组件对照样本。[XoRL 作者的逐组件分析](https://kiddyboots216.github.io/mismatch/)
 
-从仓库根目录可运行现有 RL 契约单测。设备检查的镜像、权重、配置、命令及支持边界见[四卡实验入口](../examples/consistency/README.md)。新模型应替换其中的模型身份、权重和目标拓扑，并保留实际 worker 记录。
+从仓库根目录可运行现有 RL 契约单测。设备检查的镜像、权重、配置、命令及支持边界见四卡实验入口。新模型应替换其中的模型身份、权重和目标拓扑，并保留实际 worker 记录。
 
 ```bash
 python -m pytest -q tests/ut/rl/unified_execution

@@ -56,23 +56,23 @@ TORCH_DEVICE_BACKEND_AUTOLOAD=0 python -m pytest -q tests/ut/rl
 
 | 原文件（原位迁移） | 模型 / 算法 / 模式 / 训练拓扑 | 推理模式迁移 | 验证状态 |
 | --- | --- | --- | --- |
-| [qwen3_4b_code_vllm](../examples/code/configs/qwen3_4b_code_vllm.yaml) | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=2, tp=2, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_gsm8k](../examples/colocate_async/configs/qwen3_4b_gsm8k.yaml) | qwen3 / grpo / 共卡异步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_search_r1](../examples/colocate_async/configs/qwen3_4b_search_r1.yaml) | qwen3 / grpo / 共卡异步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_grpo_opd](../examples/distillation/configs/qwen3_4b_grpo_opd.yaml) | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=1, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_mopd](../examples/distillation/configs/qwen3_4b_mopd.yaml) | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=1, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_opd](../examples/distillation/configs/qwen3_4b_opd.yaml) | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=1, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_gsm8k_grpo](../examples/fully_async/configs/qwen3_4b_gsm8k_grpo.yaml) | qwen3 / grpo / 分离异步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_search_r1](../examples/fully_async/configs/qwen3_4b_search_r1.yaml) | qwen3 / grpo / 分离异步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_swe_smith](../examples/fully_async/configs/qwen3_4b_swe_smith.yaml) | qwen3 / grpo / 分离异步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
-| [deepseek_multi_turn](../examples/gsm8k/configs/deepseek_multi_turn.yaml) | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_30b_a3b_codex_multi_turn](../examples/gsm8k/configs/qwen3_30b_a3b_codex_multi_turn.yaml) | qwen3_moe / grpo / 同步; dp_replicate=1, dp_shard=2, tp=2, ep=2, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_30b_a3b_gsm8k_vllm](../examples/gsm8k/configs/qwen3_30b_a3b_gsm8k_vllm.yaml) | qwen3_moe / grpo / 同步; dp_replicate=1, dp_shard=2, tp=2, ep=2, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_gsm8k_native_50step](../examples/gsm8k/configs/qwen3_4b_gsm8k_native_50step.yaml) | qwen3 / grpo / 同步，FSDP8/TP1 | native | 同机完成 3 步，历史 50 步结果见 [GSM8K 示例](../examples/gsm8k/README.zh.md#50-步结果) |
-| [qwen3_4b_gsm8k_codex_50step](../examples/gsm8k/configs/qwen3_4b_gsm8k_codex_50step.yaml) | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_gsm8k_gspo](../examples/gsm8k/configs/qwen3_4b_gsm8k_gspo.yaml) | qwen3 / gspo / 同步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_gsm8k_model_reward](../examples/gsm8k/configs/qwen3_4b_gsm8k_model_reward.yaml) | qwen3 / gspo / 同步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_gsm8k_ppo](../examples/gsm8k/configs/qwen3_4b_gsm8k_ppo.yaml) | qwen3 / ppo / 同步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_4b_search_r1](../examples/search_r1/configs/qwen3_4b_search_r1.yaml) | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_5_9b](../examples/swe_smith/configs/qwen3_5_9b.yaml) | qwen3_5 / grpo / 同步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
-| [qwen3_8_27b](../examples/swe_smith/configs/qwen3_8_27b.yaml) | qwen3_5 / grpo / 同步; dp_replicate=1, dp_shard=4, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_code_vllm | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=2, tp=2, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_gsm8k | qwen3 / grpo / 共卡异步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_search_r1 | qwen3 / grpo / 共卡异步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_grpo_opd | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=1, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_mopd | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=1, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_opd | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=1, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_gsm8k_grpo | qwen3 / grpo / 分离异步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_search_r1 | qwen3 / grpo / 分离异步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_swe_smith | qwen3 / grpo / 分离异步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
+| deepseek_multi_turn | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_30b_a3b_codex_multi_turn | qwen3_moe / grpo / 同步; dp_replicate=1, dp_shard=2, tp=2, ep=2, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_30b_a3b_gsm8k_vllm | qwen3_moe / grpo / 同步; dp_replicate=1, dp_shard=2, tp=2, ep=2, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_gsm8k_native_50step | qwen3 / grpo / 同步，FSDP8/TP1 | native | 同机完成 3 步，历史 50 步结果见 [GSM8K 示例](../examples/gsm8k/README.zh.md#50-步结果) |
+| qwen3_4b_gsm8k_codex_50step | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_gsm8k_gspo | qwen3 / gspo / 同步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_gsm8k_model_reward | qwen3 / gspo / 同步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_gsm8k_ppo | qwen3 / ppo / 同步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | hyper → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_4b_search_r1 | qwen3 / grpo / 同步; dp_replicate=1, dp_shard=8, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_5_9b | qwen3_5 / grpo / 同步; dp_replicate=1, dp_shard=2, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |
+| qwen3_8_27b | qwen3_5 / grpo / 同步; dp_replicate=1, dp_shard=4, tp=1, cp=1, pp=1 | native → native | YAML/显式规则通过；设备与学习待验收 |

@@ -11,9 +11,9 @@
 | --- | --- | --- |
 | Qwen3-30B-A3B | GRPO、colocated native vLLM、训练 TP1/TP2 与 EP/EDP；EPLB 关闭，不设置已删除的 consistency 字段 | [MoE rollout](vllm_rollout.zh.md#qwen3-30b-a3b) |
 | MoE R3 | Qwen3-MoE Actor 的路由重放；internal 单轮/连续多轮、Codex 逐调用轨迹 | [R3 配置](#启用-r3)、[GSM8K 示例](../examples/gsm8k/README.zh.md) |
-| 单轮 Python code | 私有 stdin/stdout 测试、TP owner 唯一判题、独立 SandboxFusion 服务 | [code 示例](../examples/code/README.zh.md) |
+| 单轮 Python code | 私有 stdin/stdout 测试、TP owner 唯一判题、独立 SandboxFusion 服务 | code 示例 |
 | 外部 Agent | 每次模型调用保留真实 prompt/action，episode GRPO，DP 零损失补齐 | [Agent 合同](agentic_rl.zh.md)、[Search-R1](search_r1.zh.md) |
-| 仓库 Code Agent | 隔离候选工作区、冻结产物、独立 grader；本地或远端执行 | [SWE-Smith 示例](../examples/swe_smith/README.zh.md) |
+| 仓库 Code Agent | 隔离候选工作区、冻结产物、独立 grader；本地或远端执行 | SWE-Smith 示例 |
 
 MoE 不支持 PPO、disjoint rollout 或 Hyper-vLLM。R3 尚未适配 DeepSeek runner，
 不支持与启用的 distillation/OPD 组合。模型格式错误或已确认的任务预算耗尽可形成任务失败；
@@ -44,7 +44,7 @@ rollout:
     sleep_level: 1
 ```
 
-推荐从 [Qwen3-30B-A3B Codex 四卡配置](../examples/gsm8k/configs/qwen3_30b_a3b_codex_multi_turn.yaml)
+推荐从 Qwen3-30B-A3B Codex 四卡配置
 开始。在已安装当前 checkout 的训练容器中，挂载配置要求的权重与数据后执行：
 
 ```bash
@@ -173,7 +173,7 @@ python -m pytest -q 'hyper_parallel/rl/tests/st/test_feature_st.py::test_feature
 R3 observer 额外验证真实 gate 的 expert ID、当前权重、checkpoint 重算和 router 梯度。
 Agent 用例要求真实多调用及不等行数补齐，不能将未触发的场景记为通过。
 
-SandboxFusion 的独立真实服务测试不需要模型或 NPU，入口与资源配置见 [code 示例](../examples/code/README.zh.md)。
+SandboxFusion 的独立真实服务测试不需要模型或 NPU，入口与资源配置见 code 示例。
 缺少资源时 skip 不算通过；设置 `RL_ST_REQUIRED=1` 后，缺失配置会失败。
 所有运行结果写入独立输出目录，不纳入版本管理。
 

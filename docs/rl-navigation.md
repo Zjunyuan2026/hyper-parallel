@@ -40,19 +40,19 @@ Unified execution, supported topologies and reproducible experiments are documen
 [MoE implementation](../hyper_parallel/rl/docs/unified_execution_guide.md#moe-与专家并行).
 
 Training CP consistency is described in [Unified Execution](../hyper_parallel/rl/docs/unified_execution_guide.md#训练-attention-与-cp).
-Its explicit recipe is [qwen3_moe_4l_cp_rl.yaml](../hyper_parallel/rl/examples/consistency/configs/qwen3_moe_4l_cp_rl.yaml),
+Its explicit recipe is qwen3_moe_4l_cp_rl.yaml,
 and its CPU/device acceptance lives in
 [CP contracts](../tests/ut/rl/unified_execution/test_attention.py) and
 [CP system tests](../hyper_parallel/rl/tests/st/test_context_parallel.py).
 
 Inference PCP is configured independently through `rollout.vllm.context_parallel_size`;
 see the [PCP contract](../hyper_parallel/rl/docs/unified_execution_guide.md#推理-attention-与-pcp),
-[explicit recipe](../hyper_parallel/rl/examples/consistency/configs/qwen3_moe_4l_cp_rl.yaml),
+explicit recipe,
 [CPU contracts](../tests/ut/rl/unified_execution/test_model.py) and
 [device tests](../hyper_parallel/rl/tests/st/test_context_parallel.py).
 
 HP EP groups are derived from the full DP×PCP×TP domain using `rollout.vllm.expert_parallel_size`;
-see the [cross-PCP EP recipe](../hyper_parallel/rl/examples/consistency/configs/qwen3_moe_4l_cp_rl.yaml)
+see the cross-PCP EP recipe
 and [domain and acceptance design](../hyper_parallel/rl/docs/unified_execution_guide.md#专家域与权重所有权).
 The same PCP device launcher checks expert groups and every owned weight element over multiple publications.
 For the implemented role-specific EP paths, see the

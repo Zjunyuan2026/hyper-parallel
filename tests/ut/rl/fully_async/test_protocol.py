@@ -298,7 +298,7 @@ class TestAsyncConfig(unittest.TestCase):
 
     def test_task_recipes_pass_common_validation_without_loading_models(self):
         """Test task recipes pass common validation without loading models."""
-        root = Path(rl.__file__).resolve().parents[1] / "examples/fully_async/configs"
+        root = Path(rl.__file__).resolve().parents[1] / "tests/fixtures/recipes/fully_async/configs"
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             (directory / "config.json").write_text(json.dumps({

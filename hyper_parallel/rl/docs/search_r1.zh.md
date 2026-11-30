@@ -2,7 +2,7 @@
 
 [English](search_r1.md) | **简体中文**
 
-See [prepare_data.py](../examples/search_r1/prepare_data.py), [training config](../examples/search_r1/configs/qwen3_4b_search_r1.yaml), and [run_search_r1.sh](../examples/search_r1/scripts/run_search_r1.sh).
+See prepare_data.py, training config, and run_search_r1.sh.
 
 在宿主机运行 `launcher.py`，由宿主机启动可信训练容器及同级、无特权 Codex 容器。
 不使用 Docker-in-Docker。CLI指令文件使用候选容器内的`/codex-home`路径，不能引用训练容器的`/results`路径。

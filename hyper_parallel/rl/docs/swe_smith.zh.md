@@ -2,7 +2,7 @@
 
 [English](swe_smith.md) | **简体中文**
 
-使用步骤见[示例 README](../examples/swe_smith/README.zh.md)。本文维护实现边界、评分合同和验收要求。
+使用步骤见示例 README。本文维护实现边界、评分合同和验收要求。
 
 ## 代码组织
 
@@ -52,7 +52,7 @@ grader 从新容器启动，校验相同问题/测试 commit，应用冻结补�
 
 模型范围为 Qwen3.5-9B / Qwen3.8-27B 的文本 GRPO、训练 TP=CP=1、
 共卡 native vLLM、流式 `full_gather`，不设置已删除的 consistency 字段，不声明 BF16 bit-exact。
-训练和新进程恢复命令见[示例 README](../examples/swe_smith/README.zh.md#训练一步与新进程恢复)。
+训练和新进程恢复命令见示例 README。
 恢复须保持模型、配方及数据/镜像清单身份一致；恢复后先发布恢复版本，再继续采样和更新。
 支持完整训练 checkpoint 恢复，不支持恢复进行中的 Codex 会话或未完成的 optimizer step。
 
@@ -78,7 +78,7 @@ policy version 和零损失 padding。
 
 ## 参考预算推理
 
-[qwen3_5_9b_infer.yaml](../examples/swe_smith/configs/qwen3_5_9b_infer.yaml)
+qwen3_5_9b_infer.yaml
 提供较长推理预算：100 次调用、单次最多 12,288 输出 token、上下文 81,920、
 5,400 秒、温度 1.0、thinking 关闭。工具协议为 Codex/Qwen3Coder。
 `max_observation_chars=6000` 对模型收到的观察保留首尾并按字符截断，原始工具证据不变。

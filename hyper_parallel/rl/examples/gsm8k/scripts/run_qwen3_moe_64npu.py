@@ -91,7 +91,7 @@ def main():
     (root / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     if not valid:
         raise RuntimeError("Missing diagnostics or nonzero unified logp differences; inspect steps.jsonl")
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "consistency/scripts"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     # Plot dependencies are only used by the reporting rank after training releases device resources.
     from plot_comparison import render
     # Single-run rendering supports either label without replaying training.

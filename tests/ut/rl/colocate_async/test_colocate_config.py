@@ -149,7 +149,7 @@ class TestColocateConfig(unittest.TestCase):
             (directory / "data.parquet").touch()
             for task in ("gsm8k", "search_r1"):
                 with self.subTest(task=task):
-                    name = f"rl/examples/colocate_async/configs/qwen3_4b_{task}.yaml"
+                    name = f"rl/tests/fixtures/recipes/colocate_async/configs/qwen3_4b_{task}.yaml"
                     config = load_config(str(root / name), [])
                     config["model"].update(weights_path=str(directory), tokenizer_path=str(directory))
                     config["data"].update(train_path=str(directory / "data.parquet"),

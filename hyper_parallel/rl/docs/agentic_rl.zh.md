@@ -61,7 +61,7 @@ dummy 输出会被丢弃，不进入训练。
 
 全部测试按空白分词精确比较后给二值奖励；HTTP、协议或沙箱服务故障上抛，不能混成候选代码的零分。
 `finish_reason=length` 随 action 传递并记录截断。数据审核、固定镜像部署与运行命令见
-[单轮 code 示例](../examples/code/README.zh.md)。
+单轮 code 示例。
 
 ### Codex 与 DeepSeek：外部 harness 交互
 
@@ -184,8 +184,8 @@ CLI 正常退出并确认 `turn.completed` 后，停止候选、冻结提交，�
 基础设施或不完整轨迹不能降为零奖励。
 
 SWE-Smith 子集/全量准备、Qwen3.5/3.8 配方及运行命令见
-[仓库示例](../examples/swe_smith/README.zh.md)；CPU 合同与待完成的镜像/NPU 验收见
-[验证范围](../examples/swe_smith/README.zh.md#图执行与验证范围)。
+仓库示例；CPU 合同与待完成的镜像/NPU 验收见
+验证范围。
 
 ## Hyper-RL 如何消费 Agentic 结果
 
@@ -283,7 +283,7 @@ agentic:
 
 仓库中的 [GSM8K 环境](../examples/gsm8k/agent.py)提供单轮问答和组合 calculator 的多轮任务，
 两条路径都通过同一个 `ENVIRONMENTS` registry 接入 Trainer。上面的 YAML 是 `agentic` 片段；
-基础训练配置见 [GRPO 基础配方](../examples/gsm8k/configs/qwen3_4b_gsm8k_native_50step.yaml)和
+基础训练配置见 GRPO 基础配方和
 [多轮配置](../examples/gsm8k/README.zh.md#奖励与-agent-交互)，训练入口为 [train_rl.py](../train_rl.py)。
 
 ### GSM8K 数值奖励
@@ -309,9 +309,9 @@ Codex 和 DeepSeek 除各自子配置外，还必须满足以下共享约束：
 
 完整配置以以下文件为准：
 
-- [Codex 多轮配置](../examples/gsm8k/configs/qwen3_4b_gsm8k_codex_50step.yaml)
+- Codex 多轮配置
 - [Qwen3-30B-A3B Codex 四卡配置与 R3 示例](../examples/gsm8k/README.zh.md)
-- [DeepSeek 多轮配置](../examples/gsm8k/configs/deepseek_multi_turn.yaml)
+- DeepSeek 多轮配置
 
 ## 代码导航
 
@@ -337,7 +337,7 @@ Codex 和 DeepSeek 除各自子配置外，还必须满足以下共享约束：
 - 外部 runner 复用唯一共享 vLLM endpoint，不创建第二个 rollout Router 或 rank-local server。
 - External harness 的语义循环可以不同，但必须返回标准、token 对齐且策略身份一致的 `Trajectory`。
 - Agentic UT 可从仓库根目录运行 `pytest -q tests/ut/rl/agentic/agentic_ut.py`；
-  完整 CPU 回归与合同分组见 [Code Agent 验证范围](../examples/swe_smith/README.zh.md#图执行与验证范围)。
+  完整 CPU 回归与合同分组见 Code Agent 验证范围。
 
 ## 验证入口
 

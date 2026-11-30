@@ -165,7 +165,7 @@ def test_colocated_reward_model_config_rejects_conflicts(
     validated_recipe: dict, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Check RM ownership, scoring callback and service ports before startup."""
-    recipe = Path(rl.__file__).resolve().parent.parent / "examples/gsm8k/configs/qwen3_4b_gsm8k_model_reward.yaml"
+    recipe = Path(rl.__file__).resolve().parent.parent / "tests/fixtures/recipes/gsm8k/configs/qwen3_4b_gsm8k_model_reward.yaml"
     config = load_config(str(recipe), [])
     rollout = config["rollout"]["vllm"]
     world = rollout["tensor_parallel_size"] * rollout["data_parallel_size"]

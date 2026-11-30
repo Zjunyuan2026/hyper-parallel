@@ -246,7 +246,7 @@ class TestContextParallel(unittest.TestCase):
     @staticmethod
     def config():
         root = Path(__file__).resolve().parents[4]
-        path = root / 'hyper_parallel/rl/examples/consistency/configs/qwen3_moe_4l_cp_rl.yaml'
+        path = root / 'hyper_parallel/rl/tests/fixtures/recipes/consistency/configs/qwen3_moe_4l_cp_rl.yaml'
         return yaml.safe_load(path.read_text(encoding='utf-8'))
 
 

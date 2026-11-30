@@ -54,7 +54,7 @@ def create_checkpoint(path, family):
 
 def recipe(args):
     """Keep the production training setup while selecting a small shared checkpoint."""
-    base = Path('hyper_parallel/rl/examples/consistency/configs/qwen3_moe_4l_cp_rl.yaml')
+    base = Path('hyper_parallel/rl/tests/fixtures/recipes/consistency/configs/qwen3_moe_4l_cp_rl.yaml')
     config = yaml.safe_load(base.read_text(encoding='utf-8'))
     if args.family == 'qwen3':
         fixture_path = base.with_name('qwen3_4b_rl.yaml')

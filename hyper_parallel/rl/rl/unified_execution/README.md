@@ -4,7 +4,7 @@ HyperParallel 与 vLLM 复用模型、参数语义和关键数值计算，各自
 接入新模型时，从[训推一致实现指导大纲](../../docs/unified_execution_design.md)开始。
 [Qwen3 统一执行实现](../../docs/unified_execution_guide.md) 沿一次 RL 更新说明模型加载、Attention、TP/SP、CP/PCP、MoE 与权重发布。关注专家计算时可以直接阅读其中的 [MoE 与专家并行](../../docs/unified_execution_guide.md#moe-与专家并行)。
 
-[Dense、MoE 配方及拓扑验证矩阵](../../examples/consistency/README.md)。
+Dense、MoE 配方及拓扑验证矩阵。
 
 ## 代码导航
 

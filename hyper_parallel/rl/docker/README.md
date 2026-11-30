@@ -112,7 +112,7 @@ and cleanup of timed-out processes. The service accepts only Python requests, lo
 When replacing the image explicitly, update the actual Image ID and revalidate isolation and execution contracts.
 The complete system package list is stored at `/opt/sandboxfusion/system-packages.lock` in the image.
 
-See the [code example](../examples/code/README.md#sandboxfusion-deployment) for startup, cgroups, and isolation requirements.
+See the code example for startup, cgroups, and isolation requirements.
 Real ST covers correct/incorrect answers, exceptions, timeouts, output limits, candidate permissions/dependencies/network, and cross-request file isolation.
 Ordinary CPU UT does not start the service. Sandbox image replacements can validate this execution contract without rerunning NPU training.
 
@@ -135,7 +135,7 @@ Custom images must retain launcher `HYPER_*_IMAGE` and test `RL_ST_*_IMAGE` over
 
 ARM64 controllers use the unified image above; [Download and Verification](#download-and-verification) defines its identity and versions.
 Runtime mounts supply source, models, and data; install the editable main package and RL plugin from the current checkout.
-Prepare CLI/repository images for remote amd64 task hosts separately as described in [SWE-Smith](../examples/swe_smith/README.md#image-preparation-and-identity).
+Prepare CLI/repository images for remote amd64 task hosts separately as described in SWE-Smith.
 SWE-Smith candidates and graders continue using task-specific repository images; the unified training image does not replace their project dependencies.
 
 The 9B and 27B controllers are based on official `quay.io/ascend/vllm-ascend:v0.23.0.post1`.
@@ -145,7 +145,7 @@ Transformers 5.5.4, vLLM 0.23.0, vLLM-Ascend 0.23.0.post1, Codex CLI 0.152.1;
 SWE-Smith does not depend on the SWE-bench evaluator. Current inference uses native-vLLM; see the
 [inference runtime guide](../docs/vllm_rollout.md) for deployment requirements.
 
-The [SWE-Smith Dockerfile](../examples/swe_smith/Dockerfile) adds CLI and an independent Python standard library to the selected repository's pinned task image.
+The SWE-Smith Dockerfile adds CLI and an independent Python standard library to the selected repository's pinned task image.
 Task images and CLI must match the host architecture. `prepare_images.py` does not pull missing images by default. Trusted controllers hold the Docker client and socket; candidates and graders
 have no network, NPU, or socket and use the same pinned image. The host Docker client may also need `libltdl.so.7`.
 
@@ -162,7 +162,7 @@ Before model loading, ensure `torch.npu.device_count()` matches the planned coun
 Candidates and graders use `pids_limit=1024`, leaving room for CLI and pytest threads.
 CPU-only controllers receive no NPU and set `TORCH_DEVICE_BACKEND_AUTOLOAD=0`.
 SWE preparation, training/resume commands, graph configuration, and acceptance boundaries are maintained in the
-[Code Agent example](../examples/swe_smith/README.md).
+Code Agent example.
 
 ## 构建 V4 补丁 wheel
 

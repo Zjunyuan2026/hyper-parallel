@@ -2,7 +2,7 @@
 
 **English** | [简体中文](swe_smith.zh.md)
 
-See the [example README](../examples/swe_smith/README.md) for usage. This document maintains implementation boundaries, grading contracts, and acceptance requirements.
+See the example README for usage. This document maintains implementation boundaries, grading contracts, and acceptance requirements.
 
 ## Code Organization
 
@@ -52,7 +52,7 @@ Sampling, container, transfer, unattributable collection, and other incomplete g
 
 Supported models are Qwen3.5-9B / Qwen3.8-27B for text GRPO with training TP=CP=1,
 colocated native vLLM and streamed `full_gather`, without the removed consistency field. No BF16 bit-exact claim is made.
-See the [example README](../examples/swe_smith/README.md#one-training-step-and-new-process-recovery) for training and new-process resume commands.
+See the example README for training and new-process resume commands.
 Recovery requires identical model, recipe, and data/image manifest identities. Publish the restored version before resuming sampling and updates.
 Full training checkpoint recovery is supported; ongoing Codex sessions and incomplete optimizer steps are not recoverable.
 
@@ -78,7 +78,7 @@ policy versions, and zero-loss padding.
 
 ## Reference-Budget Inference
 
-[qwen3_5_9b_infer.yaml](../examples/swe_smith/configs/qwen3_5_9b_infer.yaml)
+qwen3_5_9b_infer.yaml
 provides a longer inference budget: 100 calls, at most 12,288 output tokens per call, 81,920 context tokens,
 5,400 seconds, temperature 1.0, and thinking disabled. The tool protocol is Codex/Qwen3Coder.
 `max_observation_chars=6000` retains the head and tail of observations delivered to the model and truncates by characters; raw tool evidence is unchanged.
